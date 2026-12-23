@@ -18,7 +18,10 @@ import type {
   Trial,
   SourceManifest,
 } from "../types";
+import type { Intelligence, RecordsData } from "../data/clinical-intelligence";
 export type AppData = {
+  intelligence: Intelligence;
+  records: RecordsData;
   summary: Summary;
   trials: Trial[];
   assets: Asset[];
@@ -31,6 +34,8 @@ export type AppData = {
 };
 const AppDataContext = createContext<AppData | null>(null);
 const filenames: Record<keyof AppData, string> = {
+  intelligence: "intelligence",
+  records: "records",
   summary: "summary",
   trials: "trials",
   assets: "assets",
@@ -47,14 +52,16 @@ export function routeKeys(pathname: string): (keyof AppData)[] {
   const keys: (keyof AppData)[] = [
     "summary",
     "strategic",
-    "changes",
+    "intelligence",
     "sources",
   ];
   if (["/pipeline", "/trials"].includes(pathname))
     keys.push("trials", "assets");
   if (["/evidence", "/methodology"].includes(pathname)) keys.push("evidence");
   if (["/regulatory", "/methodology"].includes(pathname)) keys.push("market");
-  if (["/regulatory", "/"].includes(pathname)) keys.push("regulatory");
+  if (pathname === "/regulatory") keys.push("regulatory");
+  if (pathname === "/trials") keys.push("changes");
+  if (["/regulatory", "/evidence"].includes(pathname)) keys.push("records");
   return keys;
 }
 export async function loadRouteData(

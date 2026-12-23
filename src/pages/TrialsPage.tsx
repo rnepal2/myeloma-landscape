@@ -1,3 +1,8 @@
+import { Link } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
+import { getAsset, registryLink } from "../data/clinical-intelligence";
+import { ScrollList } from "../components/ui/ScrollList";
+import { snapshotDate } from "../lib/format";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { TrialDrawer } from "../components/trials/TrialDrawer";
@@ -15,16 +20,21 @@ import {
 } from "../lib/format";
 
 export function TrialsPage() {
-  const { trials, assets, summary } = useAppData();
+  const { trials, assets, summary, changes, strategic } = useAppData();
   const [params, setParams] = useSearchParams();
   const [page, setPage] = useState(1);
   const query = params.get("query") ?? "";
-  const status = params.get("status") ?? "ACTIVE";
   const phase = params.get("phase") ?? "ALL";
+  const upcoming = phase === "PHASE3_UPCOMING";
+  const requestedStatus = params.get("status") ?? "ACTIVE";
+  const status =
+    upcoming && !activeStatuses.has(requestedStatus)
+      ? "ACTIVE"
+      : requestedStatus;
   const target = params.get("target") ?? "ALL";
   const modality = params.get("modality") ?? "ALL";
   const country = params.get("country") ?? "ALL";
-  const sort = params.get("sort") ?? "updated";
+  const sort = params.get("sort") ?? (upcoming ? "completion" : "updated");
   const assetId = params.get("asset");
   const asset = assets.find((item) => item.id === assetId);
   const assetIds = useMemo(
@@ -39,6 +49,10 @@ export function TrialsPage() {
         const next = new URLSearchParams(current);
         if (!value || (value === "ALL" && key !== "status")) next.delete(key);
         else next.set(key, value);
+        if (key === "phase" && value === "PHASE3_UPCOMING") {
+          if (!activeStatuses.has(status)) next.delete("status");
+          next.delete("sort");
+        }
         if (key !== "study") next.delete("study");
         return next;
       },
@@ -67,7 +81,11 @@ export function TrialsPage() {
     ),
   ].sort();
   const countryOptions = [...new Set(trials.flatMap(countries))].sort();
+  const alias = getAsset(query)?.name.toLowerCase();
   const filtered = useMemo(() => {
+    const dateWindow = upcoming
+      ? new Set(strategic.lateStageMilestones.map((item) => item.nctId))
+      : null;
     const rows = trials.filter((trial) => {
       const haystack =
         `${trial.nctId} ${trial.title} ${trial.sponsor} ${trial.interventions.map((item) => `${item.name} ${item.canonicalName}`).join(" ")}`.toLowerCase();
@@ -79,9 +97,18 @@ export function TrialsPage() {
           : trial.status === status);
       return (
         (!assetId || Boolean(assetIds?.has(trial.nctId))) &&
-        (!query || haystack.includes(query.toLowerCase())) &&
+        (!query ||
+          haystack.includes(query.toLowerCase()) ||
+          Boolean(
+            alias &&
+            trial.interventions.some(
+              (i) => i.canonicalName.toLowerCase() === alias,
+            ),
+          )) &&
         statusMatches &&
-        (phase === "ALL" || trial.phases.includes(phase)) &&
+        (dateWindow
+          ? dateWindow.has(trial.nctId)
+          : phase === "ALL" || trial.phases.includes(phase)) &&
         (target === "ALL" ||
           trial.interventions.some(
             (item) => targetFamily(item.target) === target,
@@ -104,6 +131,8 @@ export function TrialsPage() {
     query,
     status,
     phase,
+    upcoming,
+    strategic.lateStageMilestones,
     target,
     modality,
     country,
@@ -177,11 +206,91 @@ export function TrialsPage() {
     URL.revokeObjectURL(url);
   };
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-16">
+    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-12">
       <PageIntro
-        title="Explore myeloma studies"
+        compact
+        title="Clinical trials"
         copy="Find registry records by therapy, target, phase, status or country. Open a study to review its details and original ClinicalTrials.gov record."
       />
+      {params.get("study") && !selected && (
+        <p role="status" className="mb-5 text-sm text-[#e5bc75]">
+          Study missing from this snapshot.{" "}
+          {/^NCT[0-9]{8}$/.test(params.get("study")!) && (
+            <a className="underline" href={registryLink(params.get("study")!)}>
+              Check ClinicalTrials.gov
+            </a>
+          )}
+        </p>
+      )}
+      <details
+        className="mb-4 rounded-lg border border-white/10 px-4 py-3"
+        open={params.get("changes") === "1"}
+      >
+        <summary className="cursor-pointer text-sm font-semibold">
+          Recent registry changes · {changes.length}
+        </summary>
+        <p className="my-2 text-xs text-[#9ba3aa]">
+          Latest revisions across all studies. The registry date may precede the
+          first observation here.
+        </p>
+        <ScrollList label="Recent registry changes" count={changes.length}>
+          {changes.map((change) => (
+            <article key={change.id} className="border-t border-white/10 py-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <Badge tone="blue">{prettyEnum(change.type)}</Badge>
+                <span className="text-[11px] text-[#9ba3aa]">
+                  Registry: {shortDate(change.date)} · Observed:{" "}
+                  {snapshotDate(change.observedAt)}
+                </span>
+              </div>
+              <h3 className="mt-3 text-sm font-bold leading-6">
+                {change.title}
+              </h3>
+              <p className="mt-2 text-xs leading-6 text-[#9ba3aa]">
+                {change.changes?.length
+                  ? change.changes
+                      .map((item) => {
+                        const label =
+                          item.field === "status"
+                            ? "Status"
+                            : item.field === "hasResults"
+                              ? "Results posted"
+                              : "Primary completion";
+                        const format = (value: string | boolean | null) =>
+                          value === null
+                            ? "Not reported"
+                            : typeof value === "boolean"
+                              ? value
+                                ? "Yes"
+                                : "No"
+                              : item.field === "status"
+                                ? prettyEnum(value)
+                                : shortDate(value);
+                        return `${label}: ${format(item.before)} → ${format(item.after)}`;
+                      })
+                      .join("; ")
+                  : change.detail}
+              </p>
+              <div className="mt-3 flex gap-4 text-xs">
+                <Link
+                  className="text-[#91a0ff]"
+                  to={`/trials?status=ALL&study=${change.nctId}`}
+                >
+                  Study details
+                </Link>
+                <a
+                  href={change.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[#91a0ff]"
+                >
+                  Source record <ExternalLink size={12} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </ScrollList>
+      </details>
       {assetId && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#788aff]/30 bg-[#788aff]/[.06] p-4 text-sm">
           <span>
@@ -200,6 +309,7 @@ export function TrialsPage() {
       )}
       <div className="grid gap-2.5 md:grid-cols-[1fr_190px_170px]">
         <SearchBox
+          shortcut="/"
           value={query}
           onChange={(value) => update("query", value)}
           placeholder="Search trial, sponsor, intervention, or NCT ID"
@@ -210,18 +320,17 @@ export function TrialsPage() {
           onChange={(value) => update("status", value)}
           options={[
             ["ACTIVE", "Active interventional"],
-            ["ALL", "All statuses"],
-            ...[
-              "RECRUITING",
-              "ACTIVE_NOT_RECRUITING",
-              "NOT_YET_RECRUITING",
-              "ENROLLING_BY_INVITATION",
-              "COMPLETED",
-              "TERMINATED",
-              "SUSPENDED",
-              "WITHDRAWN",
-              "UNKNOWN",
-            ].map((item) => [item, prettyEnum(item)]),
+            ...(!upcoming ? [["ALL", "All statuses"]] : []),
+            ...Array.from(activeStatuses, (item) => [item, prettyEnum(item)]),
+            ...(!upcoming
+              ? [
+                  "COMPLETED",
+                  "TERMINATED",
+                  "SUSPENDED",
+                  "WITHDRAWN",
+                  "UNKNOWN",
+                ].map((item) => [item, prettyEnum(item)])
+              : []),
           ]}
         />
         <Filter
@@ -230,6 +339,7 @@ export function TrialsPage() {
           onChange={(value) => update("phase", value)}
           options={[
             ["ALL", "All phases"],
+            ["PHASE3_UPCOMING", "Phase 3 · next 18 mo."],
             ...[
               "EARLY_PHASE1",
               "PHASE1",
@@ -302,12 +412,20 @@ export function TrialsPage() {
           </button>
         </div>
       </div>
-      <p className="mb-4 text-xs leading-5 text-[#718587]">
-        Active means recruiting, active but not recruiting, not yet recruiting,
-        or enrolling by invitation. Country filters describe registered sites,
-        not confirmed local availability. Target and modality matches can refer
-        to any study arm, including comparators.
-      </p>
+      {upcoming ? (
+        <p className="mb-4 text-xs leading-5 text-[#adb5cd]">
+          Active Phase 3 studies with registered primary completion dates in the
+          next 18 months. Dates can change and do not predict when results will
+          be released.
+        </p>
+      ) : (
+        <p className="mb-4 text-xs leading-5 text-[#718587]">
+          Active means recruiting, active but not recruiting, not yet
+          recruiting, or enrolling by invitation. Country filters describe
+          registered sites, not confirmed local availability. Target and
+          modality matches can refer to any study arm, including comparators.
+        </p>
+      )}
       <div className="overflow-x-auto rounded-lg border border-[#dbe5e1] bg-white">
         <table className="w-full border-collapse">
           <thead>
@@ -329,6 +447,12 @@ export function TrialsPage() {
                   <span className="mb-1 block text-[10px] font-extrabold text-[#158c77]">
                     {trial.nctId}
                   </span>
+                  {upcoming && (
+                    <span className="mb-1 block text-xs font-bold text-[#b7c1ff] lg:hidden">
+                      Primary completion ·{" "}
+                      {shortDate(trial.primaryCompletionDate)}
+                    </span>
+                  )}
                   <button
                     className="block max-w-xl text-left text-[13px] font-bold leading-5 text-[#0b292f] underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-[#91a0ff]"
                     onClick={() => update("study", trial.nctId)}

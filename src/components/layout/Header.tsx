@@ -1,5 +1,5 @@
 import { Menu, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { navigation } from "../../app/navigation";
 import { LandscapeMark } from "../brand/LandscapeMark";
@@ -13,8 +13,11 @@ export function Header() {
     .filter((value): value is string => Boolean(value))
     .sort();
   const refreshAt = successfulDates[0] ?? summary.sourceRetrievedAt;
-  const overdue =
-    Date.now() - new Date(refreshAt).valueOf() > 9 * 24 * 60 * 60 * 1000;
+  const [overdue, setOverdue] = useState(false);
+  useEffect(
+    () => setOverdue(Date.now() - Date.parse(refreshAt) > 9 * 86400000),
+    [refreshAt],
+  );
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -62,7 +65,7 @@ export function Header() {
               Myeloma Landscape
             </strong>
             <small className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8fa9aa]">
-              Trials & research
+              Clinical intelligence
             </small>
           </span>
         </NavLink>
@@ -74,7 +77,7 @@ export function Header() {
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1 top-1 hidden overflow-hidden rounded-full border border-[#aab4ff]/55 bg-[linear-gradient(135deg,rgba(159,171,255,.96),rgba(102,121,245,.9)_58%,rgba(132,147,255,.94))] shadow-[inset_0_1px_0_rgba(255,255,255,.48),inset_0_-1px_0_rgba(31,42,129,.26),0_6px_20px_rgba(94,115,255,.2)] transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none md:block"
+            className="pointer-events-none absolute bottom-1 top-1 hidden overflow-hidden rounded-full border border-[#aab4ff]/55 bg-[linear-gradient(135deg,rgba(159,171,255,.96),rgba(102,121,245,.9)_58%,rgba(132,147,255,.94))] shadow-[inset_0_1px_0_rgba(255,255,255,.48),inset_0_-1px_0_rgba(31,42,129,.26),0_6px_20px_rgba(94,115,255,.2)] transition-none ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none md:block"
             style={{
               opacity: indicator.visible ? 1 : 0,
               transform: `translateX(${indicator.left}px)`,
@@ -111,7 +114,7 @@ export function Header() {
           />
           <span className="flex flex-col leading-none">
             <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.12em] text-[#8fa9aa]">
-              {overdue ? "Weekly refresh delayed" : "Weekly data refresh"}
+              {overdue ? "Source refresh delayed" : "Source snapshot"}
             </span>
             <time
               className="mt-1 whitespace-nowrap text-[11px] font-semibold text-[#d8e7e5]"

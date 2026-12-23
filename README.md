@@ -15,11 +15,10 @@ A public view of the multiple myeloma development landscape: registered trials, 
 
 ## Local development
 
-Set `NCBI_EMAIL` to a contact address before refreshing PubMed data.
+Use Node 22 and Python 3.12 to match Actions. The committed snapshot supports local development and all checks offline after installing dependencies.
 
 ```bash
-npm install
-npm run data:refresh
+npm ci
 npm run data:check
 npm run dev
 ```
@@ -28,6 +27,7 @@ npm run dev
 
 ```bash
 npm run data:check
+npm run lint
 npm test
 npm run typecheck
 npm run build
@@ -39,7 +39,15 @@ GitHub Actions refreshes and validates the data each Monday at 07:17 US Eastern 
 
 The frontend is React, TypeScript, Tailwind CSS, and Vite. The data pipeline uses Python's standard library.
 
-Changes go through `feature/cleanup-and-upgrades` → `develop` → `main`, using pull requests. `main` is the production branch; feature and develop changes are reviewed and tested before promotion.
+Review feature changes before promotion to `main`. For a local production preview, run `npm run build` and then `npm run preview -- --host 127.0.0.1 --port 4186`.
+
+## Clinical intelligence
+
+Overview compares accepted snapshots. Follow a signal to the Pipeline matrix, registry entry in Trials, population and endpoint in Evidence, or US indication and obligations in Regulatory. Methodology shows the source dates, clinical review date and any extraction exceptions.
+
+To fetch fresh records, supply a contact address via the private environment variable `NCBI_EMAIL` and run `npm run data:refresh`. This replaces the local comparison baseline on success. Use a separate worktree for experiments. No contact address is needed to browse or build.
+
+See the [source contracts, verification examples and recovery guide](docs/intelligence.md). This research tool provides no individual treatment guidance. Cross-trial response rates cannot establish comparative efficacy.
 
 ## License and attribution
 

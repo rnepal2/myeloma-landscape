@@ -1,0 +1,600 @@
+{
+  "reviewedAsOf": "2026-12-22",
+  "clinicalAssets": [
+    {
+      "id": "anitocabtagene-autoleucel",
+      "name": "Anitocabtagene autoleucel",
+      "brand": "Zenddmya",
+      "sponsor": "Kite / Gilead",
+      "target": "BCMA",
+      "modality": "CAR-T",
+      "safety": "Boxed warning: CRS, ICANS, IEC-HS, prolonged cytopenia and secondary hematologic malignancies.",
+      "source": "https://www.fda.gov/media/197454/download?attachment="
+    },
+    {
+      "id": "teclistamab",
+      "name": "Teclistamab",
+      "brand": "Tecvayli",
+      "sponsor": "Janssen",
+      "target": "BCMA",
+      "modality": "Bispecific",
+      "safety": "Boxed warning for CRS and neurologic toxicity; REMS.",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-relapsed-or-refractory-multiple-myeloma"
+    },
+    {
+      "id": "talquetamab",
+      "name": "Talquetamab",
+      "brand": "Talvey",
+      "sponsor": "Janssen",
+      "target": "GPRC5D",
+      "modality": "Bispecific",
+      "safety": "Boxed warning for CRS and neurologic toxicity; REMS; oral toxicity and weight loss.",
+      "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/761342s022lbl.pdf"
+    },
+    {
+      "id": "ciltacabtagene-autoleucel",
+      "name": "Ciltacabtagene autoleucel",
+      "brand": "Carvykti",
+      "sponsor": "Janssen / Legend",
+      "target": "BCMA",
+      "modality": "CAR-T",
+      "safety": "FDA added boxed warning for immune effector cell-associated enterocolitis in October 2025; see full label.",
+      "source": "https://www.fda.gov/vaccines-blood-biologics/cellular-gene-therapy-products/carvykti"
+    },
+    {
+      "id": "idecabtagene-vicleucel",
+      "name": "Idecabtagene vicleucel",
+      "brand": "Abecma",
+      "sponsor": "Bristol Myers Squibb",
+      "target": "BCMA",
+      "modality": "CAR-T",
+      "safety": "See FDA prescribing information and medication guide for boxed warnings and safety data.",
+      "source": "https://www.fda.gov/vaccines-blood-biologics/abecma"
+    },
+    {
+      "id": "linvoseltamab",
+      "name": "Linvoseltamab",
+      "brand": "Lynozyfic",
+      "sponsor": "Regeneron",
+      "target": "BCMA",
+      "modality": "Bispecific",
+      "safety": "Boxed warning for CRS and neurologic toxicity; REMS.",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-linvoseltamab-gcpt-relapsed-or-refractory-multiple-myeloma"
+    },
+    {
+      "id": "elranatamab",
+      "name": "Elranatamab",
+      "brand": "Elrexfio",
+      "sponsor": "Pfizer",
+      "target": "BCMA",
+      "modality": "Bispecific",
+      "safety": "Boxed warning for CRS and neurologic toxicity; REMS.",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-elranatamab-bcmm-multiple-myeloma"
+    },
+    {
+      "id": "belantamab-mafodotin",
+      "name": "Belantamab mafodotin",
+      "brand": "Blenrep",
+      "sponsor": "GSK",
+      "target": "BCMA",
+      "modality": "ADC",
+      "safety": "Boxed warning for ocular toxicity; REMS.",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-belantamab-mafodotin-blmf-relapsed-or-refractory-multiple-myeloma"
+    },
+    {
+      "id": "iberdomide",
+      "name": "Iberdomide",
+      "brand": "Zenbexus",
+      "sponsor": "Bristol Myers Squibb",
+      "target": "Cereblon",
+      "modality": "CELMoD",
+      "safety": "Boxed warning for embryo-fetal toxicity and serious venous and arterial thromboembolism; REMS.",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-iberdomide-daratumumab-and-hyaluronidase-fihj-and-dexamethasone"
+    }
+  ],
+  "indications": [
+    {
+      "id": "anito-approved",
+      "assetId": "anitocabtagene-autoleucel",
+      "regimen": "Anito-cel",
+      "minPrior": 3,
+      "status": "Accelerated",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "Adults with relapsed or refractory multiple myeloma after three or more prior lines of therapy including a proteasome inhibitor, an immunomodulatory agent, and an anti-CD38 monoclonal antibody.",
+      "date": "2026-12-21",
+      "source": "https://www.fda.gov/media/197473/download?attachment=",
+      "nct": "NCT05396885"
+    },
+    {
+      "id": "anito-earlier",
+      "assetId": "anitocabtagene-autoleucel",
+      "regimen": "Anito-cel",
+      "minPrior": 1,
+      "status": "Phase 3 study",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "1–3 prior lines including IMiD and anti-CD38 antibody; prior BCMA therapy and T-cell engagers excluded.",
+      "date": "2026-12-21",
+      "source": "https://clinicaltrials.gov/study/NCT06413498",
+      "nct": "NCT06413498",
+      "maxPrior": 3
+    },
+    {
+      "id": "tec-1",
+      "assetId": "teclistamab",
+      "regimen": "Teclistamab",
+      "minPrior": 1,
+      "status": "Approved",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "One prior line including IMiD and anti-CD38 antibody.",
+      "date": "2026-12-10",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-relapsed-or-refractory-multiple-myeloma",
+      "nct": "NCT05572515",
+      "maxPrior": 1
+    },
+    {
+      "id": "tec-2",
+      "assetId": "teclistamab",
+      "regimen": "Teclistamab",
+      "minPrior": 2,
+      "status": "Approved",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "≥2 prior lines including PI, IMiD and anti-CD38 antibody.",
+      "date": "2026-12-10",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-relapsed-or-refractory-multiple-myeloma",
+      "nct": "NCT05572515"
+    },
+    {
+      "id": "tec-dara",
+      "assetId": "teclistamab",
+      "regimen": "Teclistamab + daratumumab/hyaluronidase",
+      "minPrior": 1,
+      "status": "Approved",
+      "priorCD38": "Not required",
+      "lenRefractory": "Not required",
+      "population": "≥1 prior line including PI and IMiD.",
+      "date": "2026-03-05",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-combination-daratumumab-hyaluronidase-fihj-relapsed-or-refractory-multiple",
+      "nct": "NCT05083169"
+    },
+    {
+      "id": "tal-mono",
+      "assetId": "talquetamab",
+      "regimen": "Talquetamab",
+      "minPrior": 4,
+      "status": "Approved",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "≥4 prior lines including PI, IMiD and anti-CD38 antibody; converted to traditional approval Dec 10.",
+      "date": "2026-12-10",
+      "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/761342s022lbl.pdf",
+      "nct": "NCT05455320"
+    },
+    {
+      "id": "tal-dara",
+      "assetId": "talquetamab",
+      "regimen": "Talquetamab + daratumumab/hyaluronidase ± pomalidomide",
+      "minPrior": 1,
+      "status": "Approved",
+      "priorCD38": "Not required",
+      "lenRefractory": "Not required",
+      "population": "≥1 prior line including PI and IMiD.",
+      "date": "2026-12-10",
+      "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/761342s022lbl.pdf",
+      "nct": "NCT05455320"
+    },
+    {
+      "id": "cilta",
+      "assetId": "ciltacabtagene-autoleucel",
+      "regimen": "Cilta-cel",
+      "minPrior": 1,
+      "status": "Approved",
+      "priorCD38": "Not required",
+      "lenRefractory": "Required",
+      "population": "≥1 prior line including PI and IMiD; lenalidomide-refractory disease.",
+      "date": "2024-04-05",
+      "source": "https://www.fda.gov/vaccines-blood-biologics/cellular-gene-therapy-products/carvykti",
+      "nct": "NCT04181827"
+    },
+    {
+      "id": "ide",
+      "assetId": "idecabtagene-vicleucel",
+      "regimen": "Ide-cel",
+      "minPrior": 2,
+      "status": "Approved",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "≥2 prior lines including PI, IMiD and anti-CD38 antibody.",
+      "date": "2024-04-04",
+      "source": "https://www.fda.gov/vaccines-blood-biologics/abecma",
+      "nct": "NCT03651128"
+    },
+    {
+      "id": "lin",
+      "assetId": "linvoseltamab",
+      "regimen": "Linvoseltamab",
+      "minPrior": 4,
+      "status": "Accelerated",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "≥4 prior lines including PI, IMiD and anti-CD38 antibody.",
+      "date": "2025-07-02",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-linvoseltamab-gcpt-relapsed-or-refractory-multiple-myeloma",
+      "nct": "NCT03761108"
+    },
+    {
+      "id": "elra",
+      "assetId": "elranatamab",
+      "regimen": "Elranatamab",
+      "minPrior": 4,
+      "status": "Accelerated",
+      "priorCD38": "Required",
+      "lenRefractory": "Not required",
+      "population": "≥4 prior lines including PI, IMiD and anti-CD38 antibody.",
+      "date": "2023-08-14",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-elranatamab-bcmm-multiple-myeloma",
+      "nct": "NCT04649359"
+    },
+    {
+      "id": "bel",
+      "assetId": "belantamab-mafodotin",
+      "regimen": "Belantamab mafodotin + bortezomib + dexamethasone",
+      "minPrior": 2,
+      "status": "Approved",
+      "priorCD38": "Not required",
+      "lenRefractory": "Not required",
+      "population": "≥2 prior lines including PI and IMiD.",
+      "date": "2025-10-23",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-belantamab-mafodotin-blmf-relapsed-or-refractory-multiple-myeloma",
+      "nct": "NCT04246047"
+    },
+    {
+      "id": "iber",
+      "assetId": "iberdomide",
+      "regimen": "Iberdomide + daratumumab/hyaluronidase + dexamethasone",
+      "minPrior": 1,
+      "status": "Accelerated",
+      "priorCD38": "Not required",
+      "lenRefractory": "Not required",
+      "population": "≥1 prior line including PI and IMiD.",
+      "date": "2026-08-13",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-iberdomide-daratumumab-and-hyaluronidase-fihj-and-dexamethasone",
+      "nct": "NCT04975997"
+    }
+  ],
+  "clinicalStudies": [
+    {
+      "id": "anito-fda",
+      "assetId": "anitocabtagene-autoleucel",
+      "nct": "NCT05396885",
+      "name": "iMMagine-1 · FDA label",
+      "design": "Single-arm",
+      "population": "≥3 prior lines, PI / IMiD / anti-CD38; 87% triple-class refractory in efficacy population.",
+      "priorCD38": "Required",
+      "lenalidomide": "Not established",
+      "source": "https://www.fda.gov/media/197454/download?attachment=",
+      "date": "2026-12-21",
+      "results": [
+        {
+          "endpoint": "ORR",
+          "value": "95%",
+          "population": "107/113 efficacy-evaluable",
+          "interval": "95% CI 88.8–98.0%"
+        },
+        {
+          "endpoint": "ORR",
+          "value": "83%",
+          "population": "129 leukapheresed; FDA-adjudicated",
+          "interval": "95% CI 75.3–89.0%"
+        },
+        {
+          "endpoint": "Median DOR",
+          "value": "25.6 months",
+          "population": "107 responders; median DOR follow-up 14.0 months",
+          "interval": "95% CI 20.3–NE"
+        }
+      ],
+      "detail": "FDA-adjudicated independent review using IMWG criteria. ORR includes sCR, CR, VGPR and PR. See label tables 6 and 7 and the separate leukapheresis analysis."
+    },
+    {
+      "id": "anito-paper",
+      "assetId": "anitocabtagene-autoleucel",
+      "nct": "NCT05396885",
+      "name": "iMMagine-1 · NEJM analysis",
+      "design": "Single-arm",
+      "population": "≥3 prior lines; refractory to last therapy; 117 infused and efficacy-evaluable; median follow-up 23.5 months.",
+      "priorCD38": "Required",
+      "lenalidomide": "Not established",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/43183165/",
+      "date": "2026-12-12",
+      "results": [
+        {
+          "endpoint": "ORR",
+          "value": "96%",
+          "population": "117 infused and evaluable",
+          "interval": "97.5% CI 89–99%"
+        },
+        {
+          "endpoint": "CR or sCR",
+          "value": "76%",
+          "population": "117 infused and evaluable",
+          "interval": "97.5% CI 66–84%"
+        }
+      ],
+      "detail": "Independent review of partial response or better at the recommended phase 2 dose. This analysis uses a different population from the FDA label."
+    },
+    {
+      "id": "tec-9",
+      "assetId": "teclistamab",
+      "nct": "NCT05572515",
+      "name": "MajesTEC-9",
+      "design": "Randomized",
+      "population": "1–3 prior lines including anti-CD38 antibody and lenalidomide.",
+      "priorCD38": "Required",
+      "lenalidomide": "Prior exposure",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-relapsed-or-refractory-multiple-myeloma",
+      "date": "2026-12-10",
+      "results": [
+        {
+          "endpoint": "PFS hazard ratio",
+          "value": "0.29",
+          "population": "296 teclistamab vs 297 control",
+          "interval": "95% CI 0.23–0.38"
+        },
+        {
+          "endpoint": "Median PFS",
+          "value": "NR vs 8.2 months",
+          "population": "Same randomized groups"
+        },
+        {
+          "endpoint": "OS hazard ratio",
+          "value": "0.60",
+          "population": "Same randomized groups",
+          "interval": "95% CI 0.43–0.83"
+        }
+      ],
+      "comparator": "PVd or Kd"
+    },
+    {
+      "id": "tec-3",
+      "assetId": "teclistamab",
+      "nct": "NCT05083169",
+      "name": "MajesTEC-3",
+      "design": "Randomized",
+      "population": "RRMM after prior therapy; combination evidence, not monotherapy.",
+      "priorCD38": "Not established",
+      "lenalidomide": "Not established",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-combination-daratumumab-hyaluronidase-fihj-relapsed-or-refractory-multiple",
+      "date": "2026-03-05",
+      "results": [
+        {
+          "endpoint": "PFS hazard ratio",
+          "value": "0.17",
+          "population": "291 Tec-Dara vs 296 control",
+          "interval": "95% CI 0.12–0.23"
+        },
+        {
+          "endpoint": "Median PFS",
+          "value": "NR vs 18.1 months",
+          "population": "Same randomized groups"
+        }
+      ],
+      "comparator": "DPd or DVd"
+    },
+    {
+      "id": "tal-3",
+      "assetId": "talquetamab",
+      "nct": "NCT05455320",
+      "name": "MonumenTAL-3",
+      "design": "Randomized",
+      "population": "≥1 prior therapy including PI and lenalidomide.",
+      "priorCD38": "Not established",
+      "lenalidomide": "Prior exposure",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-two-additional-multiple-myeloma-indications-talquetamab-tgvs",
+      "date": "2026-12-10",
+      "results": [
+        {
+          "endpoint": "PFS HR (TAL-DP)",
+          "value": "0.28",
+          "population": "287 TAL-DP vs 290 DPd",
+          "interval": "95% CI 0.20–0.40"
+        },
+        {
+          "endpoint": "PFS HR (TAL-D)",
+          "value": "0.33",
+          "population": "287 TAL-D vs 290 DPd",
+          "interval": "95% CI 0.24–0.46"
+        }
+      ],
+      "comparator": "DPd",
+      "detail": "Combination regimens, not monotherapy."
+    },
+    {
+      "id": "cilta-4",
+      "assetId": "ciltacabtagene-autoleucel",
+      "nct": "NCT04181827",
+      "name": "CARTITUDE-4",
+      "design": "Randomized",
+      "population": "1–3 prior lines, lenalidomide refractory.",
+      "priorCD38": "Not established",
+      "lenalidomide": "Refractory",
+      "source": "https://www.fda.gov/media/178689/download#page=167",
+      "date": "2024-04-05",
+      "results": [
+        {
+          "endpoint": "PFS hazard ratio",
+          "value": "0.41",
+          "population": "FDA review, randomized ITT; cutoff Nov 1, 2022",
+          "interval": "95% CI 0.30–0.56"
+        },
+        {
+          "endpoint": "Median PFS",
+          "value": "NR vs 12 months",
+          "population": "Same FDA analysis"
+        }
+      ],
+      "comparator": "Standard therapy",
+      "detail": "FDA primary analysis, not alternative weighted estimates."
+    },
+    {
+      "id": "ide-3",
+      "assetId": "idecabtagene-vicleucel",
+      "nct": "NCT03651128",
+      "name": "KarMMa-3",
+      "design": "Randomized",
+      "population": "Triple-class-exposed RRMM after 2–4 prior regimens.",
+      "priorCD38": "Required",
+      "lenalidomide": "Not established",
+      "source": "https://www.fda.gov/media/176989/download#page=5",
+      "date": "2024-03-15",
+      "results": [
+        {
+          "endpoint": "PFS hazard ratio",
+          "value": "0.49",
+          "population": "Randomized FDA ODAC primary analysis",
+          "interval": "95% CI 0.379–0.647"
+        },
+        {
+          "endpoint": "Median PFS",
+          "value": "13.3 vs 4.4 months",
+          "population": "Same FDA analysis"
+        }
+      ],
+      "comparator": "Standard regimens",
+      "detail": "Early OS data immature at this analysis."
+    },
+    {
+      "id": "lin-1",
+      "assetId": "linvoseltamab",
+      "nct": "NCT03761108",
+      "name": "LINKER-MM1",
+      "design": "Multi-cohort",
+      "population": "≥4 prior lines, PI / IMiD / anti-CD38 efficacy subset. Prior BCMA bispecific, T-cell engager or BCMA CAR-T excluded.",
+      "priorCD38": "Required",
+      "lenalidomide": "Not established",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-linvoseltamab-gcpt-relapsed-or-refractory-multiple-myeloma",
+      "date": "2025-07-02",
+      "results": [
+        {
+          "endpoint": "ORR",
+          "value": "70%",
+          "population": "80 efficacy patients",
+          "interval": "95% CI 59–80%"
+        },
+        {
+          "endpoint": "12-month DOR rate",
+          "value": "72%",
+          "population": "Responders; median follow-up 11.3 months",
+          "interval": "95% CI 54–84%"
+        }
+      ]
+    },
+    {
+      "id": "elra-3",
+      "assetId": "elranatamab",
+      "nct": "NCT04649359",
+      "name": "MagnetisMM-3",
+      "design": "Single-arm",
+      "population": "≥4 prior lines, triple-class refractory; BCMA-naïve efficacy population.",
+      "priorCD38": "Required",
+      "lenalidomide": "Not established",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-elranatamab-bcmm-multiple-myeloma",
+      "date": "2023-08-14",
+      "results": [
+        {
+          "endpoint": "ORR",
+          "value": "57.7%",
+          "population": "97 patients at recommended dose",
+          "interval": "95% CI 47.3–67.7%"
+        },
+        {
+          "endpoint": "Median DOR",
+          "value": "NR",
+          "population": "Responders; median follow-up 11.1 months",
+          "interval": "95% CI 12 months–NR"
+        }
+      ]
+    },
+    {
+      "id": "bel-7",
+      "assetId": "belantamab-mafodotin",
+      "nct": "NCT04246047",
+      "name": "DREAMM-7",
+      "design": "Randomized",
+      "population": "FDA efficacy subset ≥2 lines including PI and IMiD; daratumumab-refractory/intolerant and prior BCMA therapy excluded.",
+      "priorCD38": "Refractory excluded",
+      "lenalidomide": "Not established",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-belantamab-mafodotin-blmf-relapsed-or-refractory-multiple-myeloma",
+      "date": "2025-10-23",
+      "results": [
+        {
+          "endpoint": "PFS hazard ratio",
+          "value": "0.31",
+          "population": "108 BVd vs 109 DVd efficacy subset",
+          "interval": "95% CI 0.21–0.47"
+        },
+        {
+          "endpoint": "Median PFS",
+          "value": "31.3 vs 10.4 months",
+          "population": "Same subset"
+        },
+        {
+          "endpoint": "OS hazard ratio",
+          "value": "0.49",
+          "population": "Same subset",
+          "interval": "95% CI 0.32–0.76"
+        }
+      ],
+      "comparator": "DVd"
+    },
+    {
+      "id": "iber-excaliber",
+      "assetId": "iberdomide",
+      "nct": "NCT04975997",
+      "name": "EXCALIBER-RRMM",
+      "design": "Randomized",
+      "population": "1–2 prior lines; anti-CD38-refractory and bortezomib-refractory disease excluded.",
+      "priorCD38": "Refractory excluded",
+      "lenalidomide": "Not established",
+      "source": "https://www.fda.gov/drugs/cancer-approvals/fda-grants-accelerated-approval-iberdomide-daratumumab-and-hyaluronidase-fihj-and-dexamethasone",
+      "date": "2026-08-13",
+      "results": [
+        {
+          "endpoint": "MRD-negative CR",
+          "value": "41% vs 21%",
+          "population": "207 IberDd vs 213 DVd primary efficacy population",
+          "interval": "95% CI 34–48% vs 15–27%"
+        }
+      ],
+      "comparator": "DVd",
+      "detail": "Accelerated approval relied on MRD-negative CR, not verified survival benefit."
+    }
+  ],
+  "obligations": [
+    {
+      "id": "anito-confirm",
+      "assetId": "anitocabtagene-autoleucel",
+      "date": "2031-12-31",
+      "kind": "FDA obligation",
+      "title": "iMMagine-3 study completion",
+      "detail": "Randomized 2L–4L trial against investigator-choice regimens; FDA verification uses PFS and OS. Not a readout forecast or earlier-line approval.",
+      "source": "https://www.fda.gov/media/197473/download?attachment=",
+      "nct": "NCT06413498",
+      "upcoming": true
+    },
+    {
+      "id": "anito-report",
+      "assetId": "anitocabtagene-autoleucel",
+      "date": "2032-12-31",
+      "kind": "FDA obligation",
+      "title": "iMMagine-3 final report due",
+      "detail": "FDA postmarketing deadline, not a commercial milestone.",
+      "source": "https://www.fda.gov/media/197473/download?attachment=",
+      "nct": "NCT06413498",
+      "upcoming": true
+    }
+  ]
+}

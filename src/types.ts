@@ -102,6 +102,8 @@ export type RegulatoryEvent = {
 
 export type Publication = {
   pmid: string;
+  published?: string;
+  ncts?: string[];
   title: string;
   date: string;
   journal: string;

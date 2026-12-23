@@ -1,3 +1,10 @@
+import { Link } from "react-router-dom";
+import {
+  clinicalStudies,
+  indications,
+  getAsset,
+} from "../../data/clinical-intelligence";
+import { useAppData } from "../../context/AppDataContext";
 import { ExternalLink, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Badge } from "../ui/Badge";
@@ -11,6 +18,7 @@ export function TrialDrawer({
   trial: Trial | null;
   onClose: () => void;
 }) {
+  const { intelligence } = useAppData();
   const panel = useRef<HTMLElement>(null);
   const closeAction = useRef(onClose);
   closeAction.current = onClose;
@@ -47,6 +55,21 @@ export function TrialDrawer({
   }, [trial?.nctId]);
 
   if (!trial) return null;
+  const reviewed = clinicalStudies.some((s) => s.nct === trial.nctId);
+  const posted = intelligence.studies.some(
+    (s) => s.nct === trial.nctId && s.resultsDate,
+  );
+  const linked = [...indications, ...intelligence.lines].filter(
+    (x) => x.nct === trial.nctId,
+  );
+  const profiles = [
+    ...new Set([
+      ...linked.map((i) => i.assetId),
+      ...trial.interventions.flatMap(
+        (i) => getAsset(i.canonicalName)?.id ?? [],
+      ),
+    ]),
+  ];
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-[#09272d]/45"
@@ -74,6 +97,21 @@ export function TrialDrawer({
         <h2 className="mr-10 mt-3 text-pretty [font-family:Newsreader] text-[34px] font-medium leading-[1.14] tracking-[-0.02em] text-[#0b292f]">
           {trial.title}
         </h2>
+        <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-[#91a0ff]">
+          {(reviewed || posted) && (
+            <Link to={"/evidence?study=" + trial.nctId}>Study evidence</Link>
+          )}
+          {linked.some((x) => x.status !== "Phase 3 study") && (
+            <Link to={"/regulatory?asset=" + linked[0].assetId}>
+              US indication
+            </Link>
+          )}
+          {profiles.map((id) => (
+            <Link key={id} to={"/pipeline?profile=" + id}>
+              {getAsset(id)?.brand} profile
+            </Link>
+          ))}
+        </div>
         <div className="mt-4 flex flex-wrap gap-1.5">
           <Badge tone={trial.status === "RECRUITING" ? "teal" : "neutral"}>
             {prettyEnum(trial.status)}

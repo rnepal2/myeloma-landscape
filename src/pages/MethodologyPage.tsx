@@ -1,8 +1,9 @@
+import { shortDate, snapshotDate } from "../lib/format";
+import { reviewedAsOf } from "../data/clinical-intelligence";
 import {
   Database,
   ExternalLink,
   GitCompareArrows,
-  RefreshCw,
   ShieldCheck,
   Target,
 } from "lucide-react";
@@ -55,7 +56,12 @@ const sources = [
 ] as const;
 
 export function MethodologyPage() {
-  const { summary, evidence } = useAppData();
+  const {
+    summary,
+    evidence,
+    sources: manifest,
+    intelligence: i,
+  } = useAppData();
   const principles = [
     [
       Database,
@@ -65,7 +71,7 @@ export function MethodologyPage() {
     [
       Target,
       "Reviewed classification",
-      "A version-controlled ontology connects known intervention aliases to canonical assets, target families, and modalities. Unmatched terms remain unclassified.",
+      "A version-controlled ontology connects known intervention aliases to canonical assets, target families, and modalities. Unmatched terms remain unclassified. Registry entries can include whole regimens.",
     ],
     [
       GitCompareArrows,
@@ -75,17 +81,98 @@ export function MethodologyPage() {
     [
       ShieldCheck,
       "Refresh checks",
-      "Each weekly run retrieves every source and checks identifiers, references and key calculations. Publication requires a complete successful refresh. If retrieval or validation fails, the live snapshot is kept and the workflow reports the failure.",
+      "Each weekly run retrieves every source and checks identifiers, references and key calculations. All seven core feeds must pass validation before publication. Individual study, label and FDA document exceptions retain prior extracts and appear here.",
     ],
   ] as const;
 
   return (
-    <section className="mx-auto max-w-[1040px] px-6 py-16">
+    <section className="mx-auto max-w-[1040px] px-6 py-8 sm:py-12">
       <PageIntro
+        compact
         title="Sources, definitions and limitations"
         copy="What the site includes, how records are grouped, and where coverage is limited."
       />
 
+      <section className="mb-8 rounded-lg border border-white/10 p-5">
+        <h2 className="text-xl font-semibold">Refresh and verification</h2>
+        <div className="my-4 grid gap-4 text-xs sm:grid-cols-3">
+          {[
+            ["Core feeds", snapshotDate(manifest.generatedAt)],
+            ["Intelligence comparison", snapshotDate(i.generatedAt)],
+            ["Clinical review", shortDate(reviewedAsOf)],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <p className="text-[#9ba3aa]">{label}</p>
+              <strong className="mt-1 block text-base">{value}</strong>
+            </div>
+          ))}
+        </div>
+        <p className="text-sm leading-6 text-[#9ba3aa]">
+          The brief compares accepted snapshots. It includes FDA decisions and
+          changed requirements, phase 3 activity, major phase 2 stops, results
+          and newly indexed trial reports. Dates refer to the source event or
+          revision. A newly indexed record can describe an older study.
+        </p>
+        <details className="mt-3 text-xs leading-6">
+          <summary className="cursor-pointer font-bold text-[#91a0ff]">
+            Source checks · {i.issues.length} exceptions
+          </summary>
+          {manifest.sources.map((s) => (
+            <div
+              key={s.id}
+              className="flex flex-wrap justify-between border-t border-white/10 py-1"
+            >
+              <span>{s.name}</span>
+              <span>
+                {s.status} ·{" "}
+                {s.lastSuccessAt ? snapshotDate(s.lastSuccessAt) : "Unknown"}
+              </span>
+            </div>
+          ))}
+          {i.issues.map((issue) => (
+            <div key={issue.id} className="text-[#e5bc75]">
+              <a href={issue.source} className="underline">
+                {issue.id}
+              </a>{" "}
+              · {issue.status} ·{" "}
+              {issue.retained
+                ? "previous extract retained"
+                : "no accepted extract"}
+            </div>
+          ))}
+          <p>
+            {i.studies.length} study extracts · {i.queued} candidates awaiting
+            retrieval. The weekly budget prioritizes newly posted results and
+            selected phase 3 records.
+          </p>
+        </details>
+        <details className="mt-3 text-xs leading-6">
+          <summary className="cursor-pointer font-bold text-[#91a0ff]">
+            How to read treatment lines and outcomes
+          </summary>
+          <p>
+            The matrix covers selected relapsed or refractory settings from
+            second line onward. FDA indications use reviewed prior-line
+            requirements. Phase 3 cells use reviewed criteria or explicit
+            prior-line wording and experimental arms from selected randomized
+            studies. Blank cells mean unclassified. A study can include an
+            approved regimen, comparator or background therapy.
+          </p>
+          <p>
+            Posted endpoints retain registry groups and assessment windows. The
+            reviewed FDA and publication analyses may use different populations.
+            Do not compare response rates across single-arm trials. Label
+            updates, projected requirement dates and registry revisions do not
+            establish new approvals, completed obligations or treatment benefit.
+          </p>
+          <a
+            href="https://www.fda.gov/drugs/resources-information-approved-drugs/ongoing-cancer-accelerated-approvals"
+            className="text-[#91a0ff]"
+          >
+            FDA ongoing accelerated approvals
+          </a>
+        </details>
+      </section>
       <div className="grid gap-3 sm:grid-cols-2">
         {principles.map(([Icon, title, copy]) => (
           <article
@@ -149,7 +236,7 @@ export function MethodologyPage() {
                   timeZoneName: "short",
                 }),
               ],
-              ["Refresh schedule", "Weekly on Monday at 07:17 US Eastern time"],
+              ["Refresh schedule", "Scheduled Mondays at 7:17 a.m. Eastern"],
             ].map(([label, value]) => (
               <div
                 className="grid gap-2 border-t border-[#e3eae6] p-4 first:border-t-0 sm:grid-cols-[170px_1fr]"
@@ -197,24 +284,14 @@ export function MethodologyPage() {
         </div>
       </section>
 
-      <div className="mt-8 flex gap-4 rounded-lg bg-[#102e33] p-6 text-white">
-        <RefreshCw className="mt-0.5 shrink-0 text-[#8fe3c5]" size={23} />
-        <div>
-          <h2 className="text-sm font-bold">Appropriate use</h2>
-          <p className="mt-1 text-xs leading-6 text-[#adc2c2]">
-            This application is a public-data landscape reference. It is not
-            medical advice, clinical decision support, regulatory advice,
-            market-share reporting, investment advice, or a validated commercial
-            intelligence product. Source records may be incomplete, delayed, or
-            revised by their publishers. The header date is the oldest
-            successful source retrieval in the published snapshot. New snapshots
-            are published only after all sources refresh. Therapy entities may
-            include unresolved registry names and regimen strings; they are not
-            a count of distinct development programs. A highest study phase does
-            not establish a medicine's approval status.
-          </p>
-        </div>
-      </div>
+      <section className="mt-8 border-t border-white/10 pt-5">
+        <h2 className="text-sm font-bold">Appropriate use</h2>
+        <p className="mt-1 text-xs leading-5 text-[#adc2c2]">
+          Clinical interpretation connects study populations, outcomes and
+          approved indications for research. It does not recommend treatments or
+          provide medical, regulatory or investment advice.
+        </p>
+      </section>
     </section>
   );
 }

@@ -16,7 +16,9 @@ async function start() {
           <App initialData={initialData} />
         </React.StrictMode>
       );
-      if (window.location.search) ReactDOM.createRoot(root).render(app);
+      const pathname = window.location.pathname.replace(/\/$/, "") || "/";
+      if (window.location.search || root.dataset.prerenderPath !== pathname)
+        ReactDOM.createRoot(root).render(app);
       else ReactDOM.hydrateRoot(root, app);
       return;
     } catch {

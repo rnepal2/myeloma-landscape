@@ -2,24 +2,24 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 const pages: Record<string, [string, string]> = {
   "/": [
-    "Myeloma Landscape — trials and research updates",
-    "Explore multiple myeloma studies by therapy and target, with weekly registry changes and links to public sources.",
+    "Myeloma Landscape — clinical and research intelligence",
+    "Track multiple myeloma clinical development, reviewed treatment evidence, regulatory actions and weekly source changes.",
   ],
   "/pipeline": [
-    "Therapies and targets | Myeloma Landscape",
-    "Browse myeloma therapy and intervention records and explore their linked active studies.",
+    "Treatment landscape | Myeloma Landscape",
+    "Explore treatment lines, reviewed indications and investigational regimens, and linked registry studies.",
   ],
   "/trials": [
     "Clinical studies | Myeloma Landscape",
     "Search and filter multiple myeloma clinical studies by therapy, target, phase, status and country.",
   ],
   "/evidence": [
-    "Literature and funding | Myeloma Landscape",
-    "Explore a recent PubMed citation sample and title-matched NIH project and award records for multiple myeloma.",
+    "Clinical evidence | Myeloma Landscape",
+    "Explore source-linked clinical outcomes, publications and research funding.",
   ],
   "/regulatory": [
-    "Regulatory sources | Myeloma Landscape",
-    "Review selected FDA approval notifications, DailyMed labels, EMA records and FDA shortage records.",
+    "Regulatory landscape | Myeloma Landscape",
+    "Explore reviewed US indications, FDA obligations and retrieved regulatory, label and supply records.",
   ],
   "/methodology": [
     "Sources and limitations | Myeloma Landscape",
