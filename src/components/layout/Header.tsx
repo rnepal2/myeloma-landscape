@@ -62,7 +62,7 @@ export function Header() {
               Myeloma Landscape
             </strong>
             <small className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#8fa9aa]">
-              Trials & research
+              Clinical intelligence
             </small>
           </span>
         </NavLink>
@@ -111,7 +111,7 @@ export function Header() {
           />
           <span className="flex flex-col leading-none">
             <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.12em] text-[#8fa9aa]">
-              {overdue ? "Weekly refresh delayed" : "Weekly data refresh"}
+              {overdue ? "Source refresh delayed" : "Source snapshot"}
             </span>
             <time
               className="mt-1 whitespace-nowrap text-[11px] font-semibold text-[#d8e7e5]"

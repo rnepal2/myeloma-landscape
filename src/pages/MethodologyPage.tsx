@@ -86,6 +86,21 @@ export function MethodologyPage() {
         copy="What the site includes, how records are grouped, and where coverage is limited."
       />
 
+      <section className="mb-8 rounded-lg border border-white/10 p-5">
+        <h2 className="text-xl font-semibold">
+          Clinical intelligence and source refresh
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-[#9ba3aa]">
+          Public datasets refresh weekly. The selected US relapsed/refractory
+          myeloma clinical evidence is reviewed separately, last on December 22,
+          2026. Newer dated FDA notices appear as awaiting review; they do not
+          automatically establish new structured indications or trial outcomes.
+          Trial registry dates differ from readout dates, and FDA obligations
+          are not commercial milestones. Blank matrix cells indicate unreviewed
+          coverage, not absence of evidence. This is a research reference, not
+          individual treatment guidance or a cross-trial efficacy ranking.
+        </p>
+      </section>
       <div className="grid gap-3 sm:grid-cols-2">
         {principles.map(([Icon, title, copy]) => (
           <article

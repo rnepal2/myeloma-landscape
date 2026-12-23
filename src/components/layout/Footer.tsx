@@ -27,8 +27,9 @@ export function Footer() {
               Myeloma Landscape
             </strong>
             <p className="mt-2 max-w-sm text-[13px] leading-6">
-              Public-source records for multiple myeloma trials, therapies,
-              publications, funding, regulatory actions, labels, and supply.
+              Source-linked multiple myeloma intelligence: clinical development,
+              reviewed treatment evidence, regulatory decisions, research and
+              supply.
             </p>
             <p className="mt-3 max-w-sm text-[11px] leading-5 text-[#859b9d]">
               An independent project, not affiliated with or endorsed by any

@@ -1,5 +1,6 @@
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
+import { IntelligenceBrief } from "../components/intelligence/ClinicalIntelligence";
 import { TargetMatrix } from "../components/intelligence/TargetMatrix";
 import { Badge } from "../components/ui/Badge";
 import { MetricCard } from "../components/ui/MetricCard";
@@ -13,12 +14,12 @@ export function OverviewPage() {
   return (
     <section className="mx-auto max-w-[1200px] px-6 py-10 sm:py-12">
       <h1 className="max-w-3xl text-balance [font-family:Newsreader] text-4xl font-medium leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-        Multiple myeloma trials and{" "}
-        <span className="text-[#91a0ff]">research updates.</span>
+        The multiple myeloma{" "}
+        <span className="text-[#91a0ff]">treatment landscape.</span>
       </h1>
       <p className="mt-5 max-w-2xl text-base leading-7 text-[#9ba3aa]">
-        Explore active studies by therapy and target, and see what changed in
-        the latest registry refresh.
+        Track clinical development, treatment evidence, regulatory decisions and
+        the latest registry changes.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link
@@ -31,7 +32,7 @@ export function OverviewPage() {
           to="/pipeline"
           className="rounded-md border border-white/15 px-4 py-3 text-xs font-bold text-[#d9deee] no-underline"
         >
-          Browse therapies and targets
+          Explore treatment landscape
         </Link>
       </div>
       <div className="my-7 grid grid-cols-3 overflow-hidden rounded-lg border border-white/10">
@@ -55,6 +56,7 @@ export function OverviewPage() {
           compact
         />
       </div>
+      <IntelligenceBrief />
       <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <SectionHeading
@@ -175,7 +177,7 @@ export function OverviewPage() {
         </SourceNote>
       </div>
       <div className="mt-12 rounded-lg border border-white/10 p-6">
-        <h2 className="text-lg font-semibold">FDA approval notifications</h2>
+        <h2 className="text-lg font-semibold">Retrieved FDA notices</h2>
         {regulatory[0] && (
           <>
             <p className="mt-4 text-xs text-[#9ba3aa]">

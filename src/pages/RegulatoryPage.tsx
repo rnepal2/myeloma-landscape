@@ -1,5 +1,7 @@
 import { ExternalLink, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { RegulatoryIntelligence } from "../components/intelligence/ClinicalIntelligence";
 import { Badge } from "../components/ui/Badge";
 import { PageIntro } from "../components/ui/PageIntro";
 import { Pagination } from "../components/ui/Pagination";
@@ -8,11 +10,23 @@ import { SourceNote } from "../components/ui/SourceNote";
 import { useAppData } from "../context/AppDataContext";
 import { shortDate } from "../lib/format";
 
-type Tab = "fda" | "labels" | "europe" | "supply";
+type Tab = "indications" | "fda" | "labels" | "europe" | "supply";
 
 export function RegulatoryPage() {
   const { regulatory: events, market } = useAppData();
-  const [tab, setTab] = useState<Tab>("fda");
+  const [params, setParams] = useSearchParams();
+  const tab = (
+    ["indications", "fda", "labels", "europe", "supply"].includes(
+      params.get("view") ?? "",
+    )
+      ? params.get("view")
+      : "indications"
+  ) as Tab;
+  const setTab = (value: Tab) => {
+    const p = new URLSearchParams(params);
+    p.set("view", value);
+    setParams(p);
+  };
   const [page, setPage] = useState(1);
   const pageSize = tab === "fda" ? 4 : 6;
   const unavailable = market.shortages.filter((item) =>
@@ -33,14 +47,15 @@ export function RegulatoryPage() {
   useEffect(() => setPage(1), [tab]);
 
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-16">
+    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-16">
       <PageIntro
-        title="Follow approvals, labels, European status, and supply"
-        copy="Separate source views cover FDA oncology actions, DailyMed label versions, EMA medicine status, and current FDA shortage records."
+        compact
+        title="Regulatory landscape"
+        copy="Track reviewed indications and FDA obligations alongside source notifications, labels, European status and supply."
       />
       <div className="mb-6 grid overflow-hidden rounded-lg border border-[#dbe5e1] bg-white sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["FDA actions", events.length, "Indication-level milestones"],
+          ["FDA notices", events.length, "Retrieved source snapshot"],
           [
             "Label documents",
             market.dailyMedLabels.length,
@@ -72,6 +87,7 @@ export function RegulatoryPage() {
         onChange={setTab}
         label="Regulatory source views"
         options={[
+          { value: "indications", label: "Indication intelligence" },
           { value: "fda", label: "FDA actions" },
           { value: "labels", label: "US label records" },
           { value: "europe", label: "European status" },
@@ -79,6 +95,7 @@ export function RegulatoryPage() {
         ]}
       />
 
+      {tab === "indications" && <RegulatoryIntelligence />}
       {tab === "fda" && (
         <>
           <div className="mb-4 flex items-center gap-4 rounded-lg border border-[#bfe5d7] bg-[#e2f6ee] p-5 text-[#158c77]">
@@ -146,7 +163,7 @@ export function RegulatoryPage() {
         </>
       )}
 
-      {tab !== "fda" && <ContextHeader tab={tab} />}
+      {tab !== "fda" && tab !== "indications" && <ContextHeader tab={tab} />}
       {tab === "labels" && (
         <ContextList>
           {market.dailyMedLabels.slice(start, start + pageSize).map((label) => (
@@ -232,27 +249,29 @@ export function RegulatoryPage() {
             ))}
         </ContextList>
       )}
-      <Pagination
-        page={page}
-        total={total}
-        pageSize={pageSize}
-        onPage={setPage}
-        label={
-          tab === "fda"
-            ? "milestones"
-            : tab === "labels"
-              ? "labels"
-              : tab === "europe"
-                ? "EMA records"
-                : "shortage records"
-        }
-      />
+      {tab !== "indications" && (
+        <Pagination
+          page={page}
+          total={total}
+          pageSize={pageSize}
+          onPage={setPage}
+          label={
+            tab === "fda"
+              ? "milestones"
+              : tab === "labels"
+                ? "labels"
+                : tab === "europe"
+                  ? "EMA records"
+                  : "shortage records"
+          }
+        />
+      )}
       <SourceNote>{market.methodology}</SourceNote>
     </section>
   );
 }
 
-function ContextHeader({ tab }: { tab: Exclude<Tab, "fda"> }) {
+function ContextHeader({ tab }: { tab: Exclude<Tab, "fda" | "indications"> }) {
   const content = {
     labels: [
       "Recent Structured Product Label versions for reviewed therapies",
