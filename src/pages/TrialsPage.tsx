@@ -20,16 +20,21 @@ import {
 } from "../lib/format";
 
 export function TrialsPage() {
-  const { trials, assets, summary, changes } = useAppData();
+  const { trials, assets, summary, changes, strategic } = useAppData();
   const [params, setParams] = useSearchParams();
   const [page, setPage] = useState(1);
   const query = params.get("query") ?? "";
-  const status = params.get("status") ?? "ACTIVE";
   const phase = params.get("phase") ?? "ALL";
+  const upcoming = phase === "PHASE3_UPCOMING";
+  const requestedStatus = params.get("status") ?? "ACTIVE";
+  const status =
+    upcoming && !activeStatuses.has(requestedStatus)
+      ? "ACTIVE"
+      : requestedStatus;
   const target = params.get("target") ?? "ALL";
   const modality = params.get("modality") ?? "ALL";
   const country = params.get("country") ?? "ALL";
-  const sort = params.get("sort") ?? "updated";
+  const sort = params.get("sort") ?? (upcoming ? "completion" : "updated");
   const assetId = params.get("asset");
   const asset = assets.find((item) => item.id === assetId);
   const assetIds = useMemo(
@@ -44,6 +49,10 @@ export function TrialsPage() {
         const next = new URLSearchParams(current);
         if (!value || (value === "ALL" && key !== "status")) next.delete(key);
         else next.set(key, value);
+        if (key === "phase" && value === "PHASE3_UPCOMING") {
+          if (!activeStatuses.has(status)) next.delete("status");
+          next.delete("sort");
+        }
         if (key !== "study") next.delete("study");
         return next;
       },
@@ -74,6 +83,9 @@ export function TrialsPage() {
   const countryOptions = [...new Set(trials.flatMap(countries))].sort();
   const alias = getAsset(query)?.name.toLowerCase();
   const filtered = useMemo(() => {
+    const dateWindow = upcoming
+      ? new Set(strategic.lateStageMilestones.map((item) => item.nctId))
+      : null;
     const rows = trials.filter((trial) => {
       const haystack =
         `${trial.nctId} ${trial.title} ${trial.sponsor} ${trial.interventions.map((item) => `${item.name} ${item.canonicalName}`).join(" ")}`.toLowerCase();
@@ -94,7 +106,9 @@ export function TrialsPage() {
             ),
           )) &&
         statusMatches &&
-        (phase === "ALL" || trial.phases.includes(phase)) &&
+        (dateWindow
+          ? dateWindow.has(trial.nctId)
+          : phase === "ALL" || trial.phases.includes(phase)) &&
         (target === "ALL" ||
           trial.interventions.some(
             (item) => targetFamily(item.target) === target,
@@ -117,6 +131,8 @@ export function TrialsPage() {
     query,
     status,
     phase,
+    upcoming,
+    strategic.lateStageMilestones,
     target,
     modality,
     country,
@@ -304,18 +320,17 @@ export function TrialsPage() {
           onChange={(value) => update("status", value)}
           options={[
             ["ACTIVE", "Active interventional"],
-            ["ALL", "All statuses"],
-            ...[
-              "RECRUITING",
-              "ACTIVE_NOT_RECRUITING",
-              "NOT_YET_RECRUITING",
-              "ENROLLING_BY_INVITATION",
-              "COMPLETED",
-              "TERMINATED",
-              "SUSPENDED",
-              "WITHDRAWN",
-              "UNKNOWN",
-            ].map((item) => [item, prettyEnum(item)]),
+            ...(!upcoming ? [["ALL", "All statuses"]] : []),
+            ...Array.from(activeStatuses, (item) => [item, prettyEnum(item)]),
+            ...(!upcoming
+              ? [
+                  "COMPLETED",
+                  "TERMINATED",
+                  "SUSPENDED",
+                  "WITHDRAWN",
+                  "UNKNOWN",
+                ].map((item) => [item, prettyEnum(item)])
+              : []),
           ]}
         />
         <Filter
@@ -324,6 +339,7 @@ export function TrialsPage() {
           onChange={(value) => update("phase", value)}
           options={[
             ["ALL", "All phases"],
+            ["PHASE3_UPCOMING", "Phase 3 · next 18 mo."],
             ...[
               "EARLY_PHASE1",
               "PHASE1",
@@ -396,12 +412,20 @@ export function TrialsPage() {
           </button>
         </div>
       </div>
-      <p className="mb-4 text-xs leading-5 text-[#718587]">
-        Active means recruiting, active but not recruiting, not yet recruiting,
-        or enrolling by invitation. Country filters describe registered sites,
-        not confirmed local availability. Target and modality matches can refer
-        to any study arm, including comparators.
-      </p>
+      {upcoming ? (
+        <p className="mb-4 text-xs leading-5 text-[#adb5cd]">
+          Active Phase 3 studies with registered primary completion dates in the
+          next 18 months. Dates can change and do not predict when results will
+          be released.
+        </p>
+      ) : (
+        <p className="mb-4 text-xs leading-5 text-[#718587]">
+          Active means recruiting, active but not recruiting, not yet
+          recruiting, or enrolling by invitation. Country filters describe
+          registered sites, not confirmed local availability. Target and
+          modality matches can refer to any study arm, including comparators.
+        </p>
+      )}
       <div className="overflow-x-auto rounded-lg border border-[#dbe5e1] bg-white">
         <table className="w-full border-collapse">
           <thead>
@@ -423,6 +447,12 @@ export function TrialsPage() {
                   <span className="mb-1 block text-[10px] font-extrabold text-[#158c77]">
                     {trial.nctId}
                   </span>
+                  {upcoming && (
+                    <span className="mb-1 block text-xs font-bold text-[#b7c1ff] lg:hidden">
+                      Primary completion ·{" "}
+                      {shortDate(trial.primaryCompletionDate)}
+                    </span>
+                  )}
                   <button
                     className="block max-w-xl text-left text-[13px] font-bold leading-5 text-[#0b292f] underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-[#91a0ff]"
                     onClick={() => update("study", trial.nctId)}

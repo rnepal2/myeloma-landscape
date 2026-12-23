@@ -2,13 +2,10 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { IntelligenceBrief } from "../components/intelligence/ClinicalIntelligence";
 import { TargetMatrix } from "../components/intelligence/TargetMatrix";
-
 import { MetricCard } from "../components/ui/MetricCard";
 import { SectionHeading } from "../components/ui/SectionHeading";
-import { SourceNote } from "../components/ui/SourceNote";
-import { ScrollList } from "../components/ui/ScrollList";
 import { useAppData } from "../context/AppDataContext";
-import { shortDate } from "../lib/format";
+
 export function OverviewPage() {
   const { summary, strategic } = useAppData();
   return (
@@ -51,110 +48,19 @@ export function OverviewPage() {
         <MetricCard
           label="Phase 3 dates"
           value={strategic.lateStageMilestones.length}
-          note="Registered dates within 18 months"
+          note="Primary completion within 18 months"
+          to="/trials?phase=PHASE3_UPCOMING"
           compact
         />
       </div>
       <IntelligenceBrief />
-      <div className="mt-10 grid gap-8 lg:grid-cols-2">
-        <section className="min-w-0">
-          <SectionHeading
-            title="Phase 3 activity"
-            copy="Active interventional studies by target. Combination studies may appear more than once."
-          />
-          <div className="mt-4 grid gap-3">
-            {[...strategic.targetLandscape]
-              .sort((a, b) => b.phase3Trials - a.phase3Trials)
-              .slice(0, 7)
-              .map((row) => (
-                <Link
-                  key={row.target}
-                  to={
-                    "/trials?phase=PHASE3&target=" +
-                    encodeURIComponent(row.target)
-                  }
-                  className="grid grid-cols-[8rem_1fr_2rem] items-center gap-3 text-xs text-[#d9deee] hover:text-[#91a0ff]"
-                >
-                  <span>{row.target}</span>
-                  <span className="h-2 overflow-hidden rounded bg-white/5">
-                    <span
-                      className="block h-full rounded bg-[#8595ff]"
-                      style={{
-                        width:
-                          (100 * row.phase3Trials) /
-                            Math.max(
-                              1,
-                              ...strategic.targetLandscape.map(
-                                (x) => x.phase3Trials,
-                              ),
-                            ) +
-                          "%",
-                      }}
-                    />
-                  </span>
-                  <strong className="text-right">{row.phase3Trials}</strong>
-                </Link>
-              ))}
-          </div>
-          <Link
-            className="mt-6 inline-flex items-center gap-1 text-xs text-[#91a0ff]"
-            to="/trials?changes=1"
-          >
-            Recent registry changes <ArrowRight size={14} />
-          </Link>
-        </section>
-        <aside>
-          <SectionHeading
-            title="Upcoming Phase 3 dates"
-            copy="Registered primary-completion dates, which may change. They are not expected results-release dates."
-          />
-          <ScrollList
-            label="Upcoming Phase 3 dates"
-            count={strategic.lateStageMilestones.length}
-          >
-            {strategic.lateStageMilestones.map((item) => (
-              <article
-                key={item.nctId}
-                className="border-t border-white/10 py-5"
-              >
-                <p className="text-xs font-bold text-[#91a0ff]">
-                  {shortDate(item.date)}
-                </p>
-                <Link
-                  to={`/trials?status=ALL&study=${item.nctId}`}
-                  className="mt-2 block text-sm font-semibold leading-6 text-[#e3e7ef] no-underline"
-                >
-                  {item.title}
-                </Link>
-                <p className="mt-2 text-xs text-[#9ba3aa]">{item.sponsor}</p>
-              </article>
-            ))}
-          </ScrollList>
-          {!strategic.lateStageMilestones.length && (
-            <p className="text-sm text-[#9ba3aa]">
-              No matching dates are reported in this snapshot.
-            </p>
-          )}
-          <Link
-            className="mt-4 inline-flex items-center gap-2 text-xs text-[#91a0ff]"
-            to="/trials?phase=PHASE3&sort=completion"
-          >
-            Explore Phase 3 studies <ArrowRight size={13} />
-          </Link>
-        </aside>
-      </div>
-      <div className="mt-14">
+      <section className="mt-8">
         <SectionHeading
           title="Studies by target family"
-          copy="Distinct active studies containing a classified intervention. Combination studies can appear in multiple rows; background and comparator therapies are included."
+          copy="Active interventional studies can appear under multiple targets, including those of background and comparator therapies."
         />
         <TargetMatrix rows={strategic.targetLandscape} />
-        <SourceNote>
-          Mappings describe recorded interventions, including background
-          treatments. Counts do not measure clinical benefit or development
-          success.
-        </SourceNote>
-      </div>
+      </section>
     </section>
   );
 }

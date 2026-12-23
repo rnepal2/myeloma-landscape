@@ -4,7 +4,6 @@ import {
   Database,
   ExternalLink,
   GitCompareArrows,
-  RefreshCw,
   ShieldCheck,
   Target,
 } from "lucide-react";
@@ -72,7 +71,7 @@ export function MethodologyPage() {
     [
       Target,
       "Reviewed classification",
-      "A version-controlled ontology connects known intervention aliases to canonical assets, target families, and modalities. Unmatched terms remain unclassified.",
+      "A version-controlled ontology connects known intervention aliases to canonical assets, target families, and modalities. Unmatched terms remain unclassified. Registry entries can include whole regimens.",
     ],
     [
       GitCompareArrows,
@@ -82,7 +81,7 @@ export function MethodologyPage() {
     [
       ShieldCheck,
       "Refresh checks",
-      "Each weekly run retrieves every source and checks identifiers, references and key calculations. Core retrieval or validation failure blocks publication. Individual study, label and FDA document exceptions retain prior extracts and appear here.",
+      "Each weekly run retrieves every source and checks identifiers, references and key calculations. All seven core feeds must pass validation before publication. Individual study, label and FDA document exceptions retain prior extracts and appear here.",
     ],
   ] as const;
 
@@ -237,7 +236,7 @@ export function MethodologyPage() {
                   timeZoneName: "short",
                 }),
               ],
-              ["Refresh schedule", "Weekly on Monday at 07:17 US Eastern time"],
+              ["Refresh schedule", "Scheduled Mondays at 7:17 a.m. Eastern"],
             ].map(([label, value]) => (
               <div
                 className="grid gap-2 border-t border-[#e3eae6] p-4 first:border-t-0 sm:grid-cols-[170px_1fr]"
@@ -285,24 +284,14 @@ export function MethodologyPage() {
         </div>
       </section>
 
-      <div className="mt-8 flex gap-4 rounded-lg bg-[#102e33] p-6 text-white">
-        <RefreshCw className="mt-0.5 shrink-0 text-[#8fe3c5]" size={23} />
-        <div>
-          <h2 className="text-sm font-bold">Appropriate use</h2>
-          <p className="mt-1 text-xs leading-6 text-[#adc2c2]">
-            This application is a public-data landscape reference. It is not
-            medical advice, clinical decision support, regulatory advice,
-            market-share reporting, investment advice, or a validated commercial
-            intelligence product. Source records may be incomplete, delayed, or
-            revised by their publishers. The header date is the oldest
-            successful source retrieval in the published snapshot. New snapshots
-            require successful retrieval from the seven core feeds. Therapy
-            entities may include unresolved registry names and regimen strings;
-            they are not a count of distinct development programs. A highest
-            study phase does not establish a medicine's approval status.
-          </p>
-        </div>
-      </div>
+      <section className="mt-8 border-t border-white/10 pt-5">
+        <h2 className="text-sm font-bold">Appropriate use</h2>
+        <p className="mt-1 text-xs leading-5 text-[#adc2c2]">
+          Clinical interpretation connects study populations, outcomes and
+          approved indications for research. It does not recommend treatments or
+          provide medical, regulatory or investment advice.
+        </p>
+      </section>
     </section>
   );
 }

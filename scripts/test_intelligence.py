@@ -286,3 +286,32 @@ class SourceTests(unittest.TestCase):
         payload["intelligence"]["current"].append("unknown")
         with self.assertRaisesRegex(ValueError, "orphan"):
             intel.validate(payload)
+
+
+class SnapshotChecks(unittest.TestCase):
+    def test_phase3_counts_and_dates_must_match_trial_links(self):
+        from scripts import validate_data
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(validate_data, "DATA", Path(tmp)):
+            for source in refresh.OUT.glob("*.json"):
+                if source.name != "strategic.json":
+                    (Path(tmp) / source.name).symlink_to(source)
+            path = Path(tmp) / "strategic.json"
+            strategic = intel.load(refresh.OUT, "strategic")
+            row = strategic["targetLandscape"][0]
+            row["phase3Trials"] += 1
+            refresh.write_json(path, strategic)
+            with self.assertRaisesRegex(SystemExit, "target Phase 3 count"):
+                validate_data.main()
+            row["phase3Trials"] -= 1
+            dates = strategic["lateStageMilestones"]
+            if dates:
+                dates.append(dates[0])
+                refresh.write_json(path, strategic)
+                with self.assertRaisesRegex(SystemExit, "duplicate studies"):
+                    validate_data.main()
+                dates.pop()
+                dates[0]["date"] = "1900-01-01"
+                refresh.write_json(path, strategic)
+                with self.assertRaisesRegex(SystemExit, "registry dates"):
+                    validate_data.main()

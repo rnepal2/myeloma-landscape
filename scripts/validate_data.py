@@ -110,6 +110,8 @@ def main():
             expected_target_trials[family].add(trial["nctId"])
     for row in strategic_targets:
         if row["activeTrials"] != len(expected_target_trials[row["target"]]): fail(f"target active-trial mismatch for {row['target']}")
+        phase3_count = sum("PHASE3" in trial_map[nct]["phases"] for nct in expected_target_trials[row["target"]])
+        if row["phase3Trials"] != phase3_count: fail(f"target Phase 3 count mismatch for {row['target']}")
     today = date.fromisoformat(summary["generatedAt"][:10])
     year, month = divmod(today.year * 12 + today.month - 1 + 18, 12)
     end = date(year, month + 1, min(today.day, monthrange(year, month + 1)[1]))
@@ -120,7 +122,11 @@ def main():
         last = first if len(parts) == 3 else date(first.year, first.month, monthrange(first.year, first.month)[1]) if len(parts) == 2 else date(first.year, 12, 31)
         return first <= end and last >= today
     expected_phase3 = {t["nctId"] for t in active if "PHASE3" in t["phases"] and overlaps(t.get("primaryCompletionDate"))}
-    if {t["nctId"] for t in strategic["lateStageMilestones"]} != expected_phase3: fail("Phase 3 window is incomplete")
+    milestones = strategic["lateStageMilestones"]
+    if len(milestones) != len(expected_phase3) or {t["nctId"] for t in milestones} != expected_phase3:
+        fail("Phase 3 window contains missing or duplicate studies")
+    if any(t["date"] != trial_map[t["nctId"]]["primaryCompletionDate"] for t in milestones):
+        fail("Phase 3 window is inconsistent with registry dates")
     expected_countries = {c for t in active for c in t["countries"]}
     if {x["country"] for x in strategic["geographicFootprint"]} != expected_countries: fail("country coverage incomplete")
     for item in strategic["geographicFootprint"]:

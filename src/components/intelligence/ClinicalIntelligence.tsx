@@ -222,25 +222,30 @@ export function IntelligenceBrief() {
             : "Baseline recorded. Changes will appear after the next comparison."}
         </p>
       )}
-      {[
-        ["More changes", events.slice(4)],
-        ["Earlier developments", earlier],
-      ].map(
-        ([label, rows]) =>
-          typeof rows !== "string" &&
-          rows.length > 0 && (
-            <details key={String(label)} className="mt-3">
-              <summary className="cursor-pointer text-xs font-semibold text-[#91a0ff]">
-                {String(label)} · {rows.length}
-              </summary>
-              <div className="mt-3 grid gap-3 lg:grid-cols-2">
-                {rows.map((e) => (
-                  <EventCard key={e.id} event={e} />
-                ))}
-              </div>
-            </details>
-          ),
-      )}
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        {[
+          ["More changes", events.slice(4)],
+          ["Earlier developments", earlier],
+        ].map(
+          ([label, rows]) =>
+            typeof rows !== "string" &&
+            rows.length > 0 && (
+              <details key={String(label)} className="open:w-full">
+                <summary className="cursor-pointer text-xs font-semibold text-[#91a0ff]">
+                  {String(label)} · {rows.length}
+                </summary>
+                <div className="mt-3 grid gap-3 lg:grid-cols-2">
+                  {rows.map((e) => (
+                    <EventCard key={e.id} event={e} />
+                  ))}
+                </div>
+              </details>
+            ),
+        )}
+        <Link className={link} to="/trials?changes=1">
+          Registry changes <ArrowUpRight size={13} />
+        </Link>
+      </div>
     </section>
   );
 }

@@ -1,23 +1,26 @@
-import { CircleDot } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, CircleDot } from "lucide-react";
 import { cx } from "../../lib/format";
 
 export function MetricCard({
   label,
   value,
   note,
+  to,
   accent = false,
   compact = false,
 }: {
   label: string;
   value: string | number;
   note: string;
+  to?: string;
   accent?: boolean;
   compact?: boolean;
 }) {
   return (
     <article
       className={cx(
-        "border-r border-[#dbe5e1] last:border-r-0",
+        "relative border-r border-[#dbe5e1] last:border-r-0",
         compact ? "min-h-0 p-3 sm:p-5" : "min-h-40 p-6",
         accent ? "bg-[#e2f6ee]" : "bg-white",
       )}
@@ -32,7 +35,21 @@ export function MetricCard({
           size={14}
           className={compact ? "hidden shrink-0 sm:block" : "shrink-0"}
         />
-        {label}
+        {to ? (
+          <Link
+            className="inline-flex items-center gap-1 text-[#a4afff] after:absolute after:inset-0 hover:underline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
+            to={to}
+            aria-label={label + " · " + value + " · " + note}
+          >
+            {label}{" "}
+            <ArrowUpRight
+              size={13}
+              className="absolute bottom-6 right-3 shrink-0 sm:static"
+            />
+          </Link>
+        ) : (
+          label
+        )}
       </div>
       <strong
         className={cx(
