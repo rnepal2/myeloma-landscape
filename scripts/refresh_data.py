@@ -21,6 +21,11 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+if __package__:
+    from . import intelligence, clinical_sources
+else:
+    import intelligence, clinical_sources
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "data"
 PREVIOUS = OUT / "trials.json"
@@ -35,7 +40,7 @@ NIH_REPORTER = "https://api.reporter.nih.gov/v2/projects/search"
 DAILYMED_SPLS = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json"
 EMA_MEDICINES = "https://www.ema.europa.eu/en/documents/report/medicines-output-medicines_json-report_en.json"
 FDA_SHORTAGES = "https://api.fda.gov/drug/shortages.json"
-LABEL_DRUGS = ["daratumumab", "isatuximab", "teclistamab", "belantamab mafodotin", "ciltacabtagene autoleucel", "idecabtagene vicleucel", "elranatamab", "talquetamab", "bortezomib", "carfilzomib", "lenalidomide", "pomalidomide", "selinexor", "ixazomib", "elotuzumab", "melphalan"]
+LABEL_DRUGS = ["anitocabtagene autoleucel", "linvoseltamab", "iberdomide", "daratumumab", "isatuximab", "teclistamab", "belantamab mafodotin", "ciltacabtagene autoleucel", "idecabtagene vicleucel", "elranatamab", "talquetamab", "bortezomib", "carfilzomib", "lenalidomide", "pomalidomide", "selinexor", "ixazomib", "elotuzumab", "melphalan"]
 PUBMED_TARGET_TERMS = {
     "BCMA": ["BCMA", '"B-cell maturation antigen"', "TNFRSF17", "teclistamab", "elranatamab", "belantamab", "idecabtagene", "ciltacabtagene"],
     "CD38": ["CD38", "daratumumab", "isatuximab"],
@@ -55,7 +60,7 @@ FIELDS = "|".join([
     "LeadSponsorName", "LeadSponsorClass", "CollaboratorName", "InterventionName", "InterventionType",
     "Condition", "StartDate", "PrimaryCompletionDate", "CompletionDate", "EnrollmentCount",
     "LocationCity", "LocationState", "LocationCountry", "HasResults", "StudyFirstPostDate",
-    "LastUpdatePostDate",
+    "LastUpdatePostDate", "ResultsFirstPostDate",
 ])
 ACTIVE = {"RECRUITING", "ACTIVE_NOT_RECRUITING", "NOT_YET_RECRUITING", "ENROLLING_BY_INVITATION"}
 PHASE_ORDER = {"EARLY_PHASE1": 0.5, "PHASE1": 1, "PHASE2": 2, "PHASE3": 3, "PHASE4": 4, "NA": 0}
@@ -114,10 +119,12 @@ def fetch_json(url: str, attempts: int = 4) -> dict:
             if isinstance(payload, dict) and (payload.get("error") or payload.get("ERROR") or payload.get("esearchresult", {}).get("ERROR")):
                 raise RuntimeError("Upstream API returned an error payload")
             return payload
-        except Exception:
-            if attempt == attempts - 1:
+        except Exception as exc:
+            wait = getattr(exc, "headers", {}).get("Retry-After", "")
+            delay = max(2 ** attempt, int(wait) if wait.isdigit() else 0)
+            if attempt == attempts - 1 or delay > 90:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(delay)
     raise RuntimeError("unreachable")
 
 
@@ -128,10 +135,12 @@ def post_json(url: str, payload: dict, attempts: int = 4) -> dict:
             req = urllib.request.Request(url, data=body, headers={"User-Agent": "myeloma-landscape-radar/0.1 (public research project)", "Content-Type": "application/json"}, method="POST")
             with urllib.request.urlopen(req, timeout=60) as response:
                 return json.load(response)
-        except Exception:
-            if attempt == attempts - 1:
+        except Exception as exc:
+            wait = getattr(exc, "headers", {}).get("Retry-After", "")
+            delay = max(2 ** attempt, int(wait) if wait.isdigit() else 0)
+            if attempt == attempts - 1 or delay > 90:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(delay)
     raise RuntimeError("unreachable")
 
 
@@ -142,7 +151,11 @@ def fetch_studies() -> list[dict]:
         if token:
             params["pageToken"] = token
         payload = fetch_json(f"{API}?{urllib.parse.urlencode(params)}")
-        studies.extend(payload.get("studies", []))
+        studies.extend(payload["studies"])
+        if token and payload.get("nextPageToken") == token:
+            raise RuntimeError("ClinicalTrials.gov repeated page token")
+        if payload.get("nextPageToken"):
+            time.sleep(0.6)
         token = payload.get("nextPageToken")
         print(f"Fetched {len(studies):,} studies", file=sys.stderr)
         if not token:
@@ -152,7 +165,7 @@ def fetch_studies() -> list[dict]:
 class FdaTableParser(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.in_row = False; self.in_cell = False; self.cell_parts = []; self.cells = []; self.href = None; self.rows = []
+        self.in_row = False; self.in_cell = False; self.cell_parts = []; self.cells = []; self.href = None; self.rows = []; self.full_rows = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -173,14 +186,13 @@ class FdaTableParser(HTMLParser):
             self.in_cell = False
         elif tag == "tr" and self.in_row:
             if len(self.cells) >= 3:
+                self.full_rows.append(self.cells)
                 self.rows.append((self.cells[0], self.cells[1], self.cells[2], self.href))
             self.in_row = False
 
 
 def fetch_fda_events() -> list[dict]:
-    req = urllib.request.Request(FDA_ONCOLOGY, headers={"User-Agent": "Mozilla/5.0 (compatible; MyelomaLandscape/1.0; +https://myeloma-landscape.pages.dev/)"})
-    with urllib.request.urlopen(req, timeout=45) as response:
-        html = response.read().decode("utf-8", "replace")
+    html = clinical_sources.read_bytes(FDA_ONCOLOGY).decode("utf8")
     parser = FdaTableParser(); parser.feed(html)
     events = []
     for title, detail, raw_date, href in parser.rows:
@@ -196,7 +208,7 @@ def fetch_fda_events() -> list[dict]:
             "id": slug(f"fda-{date}-{title}"), "date": date,
             "asset": " + ".join(asset["name"] for asset in matched_assets) or "See FDA source",
             "title": title, "detail": detail, "target": " / ".join(sorted({asset["target"] for asset in matched_assets})) or "See FDA source",
-            "eventType": "Accelerated approval" if "accelerated approval" in title.lower() else "Approval",
+            "eventType": "Accelerated approval" if "accelerated approval" in title.lower() else "Approval" if "approv" in title.lower() else "FDA notice",
             "sourceUrl": direct_url,
         })
     if not events:
@@ -237,6 +249,13 @@ def fetch_pubmed_evidence() -> dict:
             "authors": authors, "doi": article_ids.get("doi"), "linkedAssets": sorted(set(linked_assets)),
             "linkedTargets": sorted(linked_targets), "sourceUrl": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
         })
+    # One batched metadata request. Do not infer a trial report from drug names.
+    time.sleep(0.4)
+    meta = clinical_sources.parse_publications(clinical_sources.read_bytes(eutils_url("efetch.fcgi", {
+        "db": "pubmed", "id": ",".join(ids), "retmode": "xml"
+    })), ids)
+    for publication in publications:
+        publication.update(meta[publication["pmid"]])
     counts_by_year = []
     current_year = datetime.now(timezone.utc).year
     for year in range(current_year - 5, current_year + 1):
@@ -277,11 +296,11 @@ def fetch_nih_grants() -> dict:
     total_grants = int(grant_response.get("meta", {}).get("total", len(grant_items)))
     while len(grant_items) < total_grants:
         grant_payload["offset"] = len(grant_items)
+        time.sleep(1.1)
         page = post_json(NIH_REPORTER, grant_payload).get("results", [])
         if not page:
             raise RuntimeError("NIH RePORTER pagination ended before all records were retrieved")
         grant_items.extend(page)
-        time.sleep(0.4)
     grants = []
     for item in grant_items:
         org = item.get("organization") or {}
@@ -316,7 +335,7 @@ def fetch_market_context() -> dict:
     labels, seen_setids = [], set()
     for drug in LABEL_DRUGS:
         payload = fetch_json(f"{DAILYMED_SPLS}?{urllib.parse.urlencode({'drug_name':drug,'pagesize':'5'})}")
-        for item in payload.get("data", []):
+        for item in payload["data"]:
             setid = item.get("setid")
             if not setid or setid in seen_setids:
                 continue
@@ -521,9 +540,10 @@ def normalize(raw: dict) -> dict:
         if marker and marker not in seen_locations:
             locations.append(item); seen_locations.add(marker)
     nct_id = ident.get("nctId")
+    lead = clean_name((sponsor.get("leadSponsor") or {}).get("name") or "Not reported")
     return {
         "nctId": nct_id, "title": title, "status": status.get("overallStatus", "UNKNOWN"),
-        "phases": design.get("phases", ["NA"]), "sponsor": (sponsor.get("leadSponsor") or {}).get("name", "Not reported"),
+        "phases": design.get("phases", ["NA"]), "sponsor": lead,
         "sponsorClass": (sponsor.get("leadSponsor") or {}).get("class", "OTHER"),
         "collaborators": [x.get("name") for x in sponsor.get("collaborators", []) if x.get("name")],
         "interventions": interventions, "conditions": conditions.get("conditions", []),
@@ -531,7 +551,8 @@ def normalize(raw: dict) -> dict:
         "primaryCompletionDate": compact_date(status, "primaryCompletionDateStruct"),
         "completionDate": compact_date(status, "completionDateStruct"),
         "enrollment": (design.get("enrollmentInfo") or {}).get("count"), "studyType": design.get("studyType", "UNKNOWN"),
-        "hasResults": bool(raw.get("hasResults")), "locations": locations[:12], "countries": sorted({location["country"] for location in locations if location.get("country")}), "briefSummary": brief[:800],
+        "resultsFirstPosted": compact_date(status, "resultsFirstPostDateStruct"),
+        "hasResults": raw.get("hasResults"), "locations": locations[:12], "countries": sorted({location["country"] for location in locations if location.get("country")}), "briefSummary": brief[:800],
         "firstPosted": compact_date(status, "studyFirstPostDateStruct"), "lastUpdated": compact_date(status, "lastUpdatePostDateStruct"),
         "setting": infer_setting(title, brief), "sourceUrl": f"https://clinicaltrials.gov/study/{nct_id}"
     }
@@ -658,10 +679,18 @@ def build_snapshot() -> None:
             source_states.append({"id": source_id, "name": name, "status": "current" if success else "fallback", "attemptedAt": now, "lastSuccessAt": now if success else previous_sources.get(source_id, {}).get("lastSuccessAt") or last_success, **({"message": message} if message else {})})
     raw = fetch_studies()
     trials = sorted((normalize(x) for x in raw), key=lambda x: (x.get("lastUpdated") or "", x["nctId"]), reverse=True)
-    if len(trials) < 1000 or any(not t.get("nctId") for t in trials):
+    if len(trials) < max(1000, 0.95 * len(previous or [])) or any(
+        not clinical_sources.NCT.fullmatch(t.get("nctId") or "") or not isinstance(t["hasResults"], bool)
+        or not t["lastUpdated"] or t["title"] == "Untitled study" or t["studyType"] == "UNKNOWN" for t in trials
+    ):
         raise RuntimeError(f"Validation failed before write: {len(trials)} records")
     version = hashlib.sha256(json.dumps(trials, sort_keys=True).encode()).hexdigest()[:12]
     now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    if previous and (trials[0]["lastUpdated"] < previous[0]["lastUpdated"] or
+                     sum(t["hasResults"] for t in trials) < sum(t["hasResults"] for t in previous) * 0.95):
+        raise RuntimeError("ClinicalTrials.gov results or latest revision regressed")
+    if (date.fromisoformat(now[:10]) - date.fromisoformat(trials[0]["lastUpdated"])).days > 14:
+        raise RuntimeError("ClinicalTrials.gov latest revision is over 14 days old")
     record_sources([("clinicaltrials", "ClinicalTrials.gov")], True, None)
     assets = make_assets(trials)
     changes = snapshot_changes(trials, previous, now, previous_events)
@@ -670,8 +699,13 @@ def build_snapshot() -> None:
     write_json(OUT / "changes.json", changes); write_json(OUT / "summary.json", summary)
     try:
         fda_events = fetch_fda_events()
-        oldest_live = min(x["date"] for x in fda_events)
-        regulatory = fda_events + [x for x in REGULATORY if x["date"] < oldest_live]
+        prior = intelligence.load(OUT, "regulatory", REGULATORY)
+        if fda_events[0]["date"] < prior[0]["date"]:
+            raise RuntimeError("Latest FDA notification regressed")
+        fresh = {(e["date"], e["sourceUrl"]) for e in fda_events}
+        regulatory = fda_events + [x for x in prior if (x["date"], x["sourceUrl"]) not in fresh
+                                  and x["id"] not in {e["id"] for e in fda_events}]
+        regulatory.sort(key=lambda x: x["date"], reverse=True)
         record_sources([("fda", "FDA approval notifications")], True, None)
     except Exception as exc:
         print(f"FDA refresh warning; retaining previous records: {exc}", file=sys.stderr)
@@ -687,7 +721,7 @@ def build_snapshot() -> None:
     except Exception as exc:
         if not (OUT / "evidence.json").exists():
             raise
-        print(f"PubMed refresh warning; retaining accepted evidence snapshot: {exc}", file=sys.stderr)
+        print(f"PubMed refresh warning; retaining accepted evidence snapshot: {type(exc).__name__}", file=sys.stderr)
         retained = json.loads((OUT / "evidence.json").read_text())
         record_sources([("pubmed", "PubMed")], False, retained.get("generatedAt"), "Literature retrieval failed; retained earlier literature records.")
     try:
@@ -724,12 +758,22 @@ def main() -> None:
     old_previous, old_changes = PREVIOUS, PREVIOUS_CHANGES
     # Fetch into a staging directory so an unavailable source cannot modify the
     # accepted files, even when the script is run directly outside Actions.
-    with tempfile.TemporaryDirectory(prefix="myeloma-refresh-") as folder:
+    backup = published.with_name("." + published.name + "-last-good")
+    if backup.exists() and not published.exists():
+        backup.rename(published)
+    if backup.exists():
+        # Both names are present only after the validated replacement landed.
+        if not (published / "summary.json").exists():
+            raise RuntimeError(f"Check interrupted rotation at {backup} before retrying")
+        shutil.rmtree(backup)
+    with tempfile.TemporaryDirectory(prefix=".myeloma-refresh-", dir=published.parent) as folder:
         staged = Path(folder) / "data"
         shutil.copytree(published, staged)
         OUT, PREVIOUS, PREVIOUS_CHANGES = staged, staged / "trials.json", staged / "changes.json"
         try:
             build_snapshot()
+            if (staged / "trials.json").exists():
+                intelligence.build(staged, published, intelligence.load(staged, "summary")["generatedAt"], FdaTableParser)
             if __package__:
                 from . import validate_data
             else:
@@ -740,8 +784,14 @@ def main() -> None:
                 validate_data.main()
             finally:
                 validate_data.DATA = previous_data
-            for source in staged.glob("*.json"):
-                shutil.copy2(source, published / source.name)
+            # Same-filesystem directory renames prevent a mix of two generations.
+            published.rename(backup)
+            try:
+                staged.rename(published)
+            except BaseException:
+                backup.rename(published)
+                raise
+            shutil.rmtree(backup)
         finally:
             OUT, PREVIOUS, PREVIOUS_CHANGES = published, old_previous, old_changes
 

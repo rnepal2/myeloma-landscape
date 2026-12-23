@@ -3,21 +3,19 @@ import {
   clinicalAssets,
   clinicalStudies,
   indications,
-  signals,
-  latestSignals,
+  obligations,
   getAsset,
   lineMatches,
   reviewedAsOf,
-  pendingFDA,
   registryLink,
 } from "./clinical-intelligence";
-import type { RegulatoryEvent } from "../types";
+
 describe("reviewed clinical intelligence", () => {
   it("preserves independent stable IDs and source URLs without unconditionally requiring a mutable snapshot record", () => {
     expect(new Set(clinicalAssets.map((x) => x.id)).size).toBe(
       clinicalAssets.length,
     );
-    for (const group of [indications, clinicalStudies, signals]) {
+    for (const group of [indications, clinicalStudies, obligations]) {
       expect(new Set(group.map((x) => x.id)).size).toBe(group.length);
       for (const record of group) {
         expect(getAsset(record.assetId), record.id).toBeDefined();
@@ -75,40 +73,18 @@ describe("reviewed clinical intelligence", () => {
       "107/113 efficacy-evaluable",
       "129 leukapheresed; FDA-adjudicated",
     ]);
-    expect(
-      latestSignals.filter(
-        (s) =>
-          s.assetId === "anitocabtagene-autoleucel" && s.kind === "FDA action",
-      ),
-    ).toHaveLength(1);
-    expect(
-      latestSignals.some(
-        (s) => s.kind === "FDA obligation" || s.kind === "Review target",
-      ),
-    ).toBe(false);
+    expect(obligations.map((s) => s.date)).toEqual([
+      "2031-12-31",
+      "2032-12-31",
+    ]);
     expect(clinicalStudies.find((s) => s.id === "bel-7")?.priorCD38).toBe(
       "Refractory excluded",
     );
   });
-  it("a new weekly snapshot surfaces source notices without modifying clinical assertions or the clinical review date", () => {
-    const make = (id: string, date: string): RegulatoryEvent => ({
-      id,
-      date,
-      asset: "Example",
-      title: "Source notice",
-      detail: "Unreviewed notice",
-      target: "",
-      eventType: "Approval",
-      sourceUrl: "https://www.fda.gov/example",
-    });
-    expect(
-      pendingFDA([
-        make("older", "2026-12-21"),
-        make("newer", "2026-12-28"),
-      ]).map((e) => e.id),
-    ).toEqual(["newer"]);
-    expect(pendingFDA([])).toEqual([]);
+  it("resolves brands and development codes without substring matches", () => {
+    expect(getAsset("ANITO cel")).toBe(getAsset("ZENDDMYA"));
+    expect(getAsset("jnj 79635322")?.name).toBe("Ramantamig");
+    expect(getAsset("cel")).toBeUndefined();
     expect(reviewedAsOf).toBe("2026-12-22");
-    expect(indications.some((i) => i.assetId === "Example")).toBe(false);
   });
 });

@@ -30,13 +30,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci
-      - name: Retrieve a complete snapshot
+      - name: Retrieve core feeds and compare clinical records
         run: |
-          for attempt in 1 2 3; do
+          for attempt in 1 2; do
             if python scripts/refresh_data.py; then
               exit 0
             fi
-            if [ "$attempt" -lt 3 ]; then
+            if [ "$attempt" -lt 2 ]; then
               sleep 30
             fi
           done
@@ -44,7 +44,20 @@ jobs:
         env:
           NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
       - run: python scripts/validate_data.py
-      - run: npm run format:check
+      - name: Report coverage and exceptions
+        run: |
+          python - <<'PYTHON'
+          import json, os
+          from pathlib import Path
+          data = json.loads(Path("public/data/intelligence.json").read_text())
+          status = "Partial clinical coverage" if data["issues"] else "All attempted checks passed"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as report:
+              print(f"### {status}", file=report)
+              print(f"{len(data['current'])} developments, {len(data['studies'])} study extracts, {data['queued']} queued.", file=report)
+              for issue in data["issues"]:
+                  print(f"- [{issue['id']}]({issue['source']}) {issue['status']}, previous extract retained = {issue['retained']}", file=report)
+          PYTHON
+      - run: npm run lint
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
@@ -55,3 +68,8 @@ jobs:
           git add public/data
           git diff --cached --quiet || git commit -m "data: refresh landscape snapshot"
           git push
+      - name: Explain rejected publication
+        if: failure()
+        run: |
+          echo "::error::Snapshot rejected. Inspect the first failing step. Check feed availability, NCBI_EMAIL and schema changes before rerunning. See docs/intelligence.md."
+          echo "Publication failed. Inspect the first error and follow docs/intelligence.md." >> "$GITHUB_STEP_SUMMARY"

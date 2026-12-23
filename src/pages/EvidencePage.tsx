@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -23,7 +24,8 @@ import { shortDate } from "../lib/format";
 
 export function EvidencePage() {
   const { evidence } = useAppData();
-  const [view, setView] = useState<"results" | "literature">("results");
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") === "literature" ? "literature" : "results";
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [grantPage, setGrantPage] = useState(1);
@@ -31,7 +33,7 @@ export function EvidencePage() {
   const pageSize = 8;
   const grantPageSize = 4;
   const filtered = evidence.publications.filter((publication) =>
-    `${publication.title} ${publication.journal} ${publication.authors.join(" ")} ${publication.linkedAssets.join(" ")} ${publication.linkedTargets.join(" ")}`
+    `${publication.pmid} ${publication.doi ?? ""} ${publication.ncts?.join(" ") ?? ""} ${publication.title} ${publication.journal} ${publication.authors.join(" ")} ${publication.linkedAssets.join(" ")} ${publication.linkedTargets.join(" ")}`
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
@@ -63,15 +65,15 @@ export function EvidencePage() {
   useEffect(() => setGrantPage(1), [grantQuery]);
 
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-16">
+    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-12">
       <PageIntro
         compact
         title="Clinical evidence and research"
-        copy="Explore reviewed trial outcomes or browse publication and funding records."
+        copy="Explore trial outcomes by analysis population, study design and source."
       />
       <SegmentedControl
         value={view}
-        onChange={setView}
+        onChange={(v) => setParams({ view: v })}
         label="Evidence views"
         options={[
           { value: "results", label: "Clinical results" },
@@ -253,12 +255,21 @@ export function EvidencePage() {
                 key={publication.pmid}
               >
                 <div className="text-[11px] font-bold text-[#158c77]">
-                  {shortDate(publication.date)}
+                  {shortDate(publication.published ?? publication.date)}
                 </div>
                 <div>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[#798b8d]">
                     <span>{publication.journal}</span>
                     <span>PMID {publication.pmid}</span>
+                    {publication.ncts?.map((nct) => (
+                      <Link
+                        key={nct}
+                        className="text-[#91a0ff]"
+                        to={"/trials?status=ALL&study=" + nct}
+                      >
+                        {nct}
+                      </Link>
+                    ))}
                   </div>
                   <h3 className="mt-1.5 text-sm font-bold leading-5 text-[#0b292f]">
                     {publication.title}

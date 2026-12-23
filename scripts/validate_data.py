@@ -19,13 +19,21 @@ def fail(message):
     raise SystemExit(f"DATA VALIDATION FAILED: {message}")
 
 def main():
-    required = ["summary", "trials", "assets", "changes", "regulatory", "evidence", "market-context", "strategic", "sources"]
+    required = ["intelligence", "records", "summary", "trials", "assets", "changes", "regulatory", "evidence", "market-context", "strategic", "sources"]
     payload = {}
     for name in required:
         path = DATA / f"{name}.json"
         if not path.exists() or path.stat().st_size == 0:
             fail(f"missing {path}")
         payload[name] = json.loads(path.read_text())
+    if __package__:
+        from . import intelligence
+    else:
+        import intelligence
+    try:
+        intelligence.validate(payload)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        fail(f"intelligence contract: {exc}")
     trials, assets, summary = payload["trials"], payload["assets"], payload["summary"]
     if len(trials) < 1000: fail(f"unexpected trial count {len(trials)}")
     ids = [t.get("nctId") for t in trials]

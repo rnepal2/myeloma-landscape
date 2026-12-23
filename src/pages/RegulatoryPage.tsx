@@ -13,7 +13,7 @@ import { shortDate } from "../lib/format";
 type Tab = "indications" | "fda" | "labels" | "europe" | "supply";
 
 export function RegulatoryPage() {
-  const { regulatory: events, market } = useAppData();
+  const { regulatory: events, market, records } = useAppData();
   const [params, setParams] = useSearchParams();
   const tab = (
     ["indications", "fda", "labels", "europe", "supply"].includes(
@@ -47,19 +47,19 @@ export function RegulatoryPage() {
   useEffect(() => setPage(1), [tab]);
 
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-16">
+    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-12">
       <PageIntro
         compact
-        title="Regulatory landscape"
-        copy="Track reviewed indications and FDA obligations alongside source notifications, labels, European status and supply."
+        title="Regulatory decisions and labels"
+        copy="Track reviewed indications and FDA obligations alongside source notifications, labels, Europe and supply."
       />
-      <div className="mb-6 grid overflow-hidden rounded-lg border border-[#dbe5e1] bg-white sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-lg border border-[#dbe5e1] bg-white sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["FDA notices", events.length, "Retrieved source snapshot"],
           [
             "Label documents",
             market.dailyMedLabels.length,
-            "Reviewed DailyMed SPL records",
+            "Retrieved DailyMed versions",
           ],
           ["EMA authorised", authorised, "Myeloma-indicated records"],
           [
@@ -69,7 +69,7 @@ export function RegulatoryPage() {
           ],
         ].map(([label, value, note]) => (
           <article
-            className="border-b border-r border-[#dbe5e1] p-5 last:border-r-0 sm:[&:nth-child(3)]:border-b-0 sm:[&:nth-child(4)]:border-b-0 lg:border-b-0"
+            className="border-b border-r border-[#dbe5e1] p-3 sm:p-5 last:border-r-0 sm:[&:nth-child(3)]:border-b-0 sm:[&:nth-child(4)]:border-b-0 lg:border-b-0"
             key={label}
           >
             <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#718587]">
@@ -87,11 +87,11 @@ export function RegulatoryPage() {
         onChange={setTab}
         label="Regulatory source views"
         options={[
-          { value: "indications", label: "Indication intelligence" },
-          { value: "fda", label: "FDA actions" },
-          { value: "labels", label: "US label records" },
-          { value: "europe", label: "European status" },
-          { value: "supply", label: "FDA shortage records" },
+          { value: "indications", label: "Indications" },
+          { value: "fda", label: "FDA notices" },
+          { value: "labels", label: "US labels" },
+          { value: "europe", label: "Europe" },
+          { value: "supply", label: "Shortages" },
         ]}
       />
 
@@ -113,10 +113,10 @@ export function RegulatoryPage() {
           <div>
             {events.slice(start, start + pageSize).map((event, index, rows) => (
               <article
-                className="grid grid-cols-[28px_90px_1fr] gap-3 sm:grid-cols-[35px_110px_1fr]"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-[35px_110px_1fr]"
                 key={event.id}
               >
-                <div className="relative flex justify-center">
+                <div className="relative hidden sm:flex justify-center">
                   <i className="relative z-10 mt-6 size-3 rounded-full border-[3px] border-[#d9f1e8] bg-[#158c77]" />
                   {index < rows.length - 1 && (
                     <span className="absolute bottom-[-20px] top-7 w-px bg-[#bed6ce]" />
@@ -176,7 +176,24 @@ export function RegulatoryPage() {
                 </>
               }
               title={label.asset}
-              detail={label.title}
+              detail={
+                <>
+                  {label.title}
+                  {records.labels[label.setId] && (
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-[#91a0ff]">
+                        Indications and usage · v
+                        {records.labels[label.setId].version}{" "}
+                        {records.labels[label.setId].stale &&
+                          " · retained version"}
+                      </summary>
+                      <div className="mt-2">
+                        {records.labels[label.setId].text}
+                      </div>
+                    </details>
+                  )}
+                </>
+              }
               href={label.sourceUrl}
               linkLabel="Open label"
             />
@@ -324,7 +341,7 @@ function ContextRow({
 }: {
   meta: React.ReactNode;
   title: string;
-  detail: string;
+  detail: React.ReactNode;
   subdetail?: string;
   href: string;
   linkLabel: string;
@@ -337,7 +354,7 @@ function ContextRow({
       </div>
       <div>
         <h3 className="text-sm font-bold text-[#0b292f]">{title}</h3>
-        <p className="mt-1 text-xs leading-5 text-[#65797b]">{detail}</p>
+        <div className="mt-1 text-xs leading-5 text-[#65797b]">{detail}</div>
         {subdetail && (
           <small className="mt-1 block text-[10px] text-[#879697]">
             {subdetail}

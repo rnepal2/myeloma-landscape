@@ -1,3 +1,8 @@
+import { Link } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
+import { getAsset, registryLink } from "../data/clinical-intelligence";
+import { ScrollList } from "../components/ui/ScrollList";
+import { snapshotDate } from "../lib/format";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { TrialDrawer } from "../components/trials/TrialDrawer";
@@ -15,7 +20,7 @@ import {
 } from "../lib/format";
 
 export function TrialsPage() {
-  const { trials, assets, summary } = useAppData();
+  const { trials, assets, summary, changes } = useAppData();
   const [params, setParams] = useSearchParams();
   const [page, setPage] = useState(1);
   const query = params.get("query") ?? "";
@@ -67,6 +72,7 @@ export function TrialsPage() {
     ),
   ].sort();
   const countryOptions = [...new Set(trials.flatMap(countries))].sort();
+  const alias = getAsset(query)?.name.toLowerCase();
   const filtered = useMemo(() => {
     const rows = trials.filter((trial) => {
       const haystack =
@@ -79,7 +85,14 @@ export function TrialsPage() {
           : trial.status === status);
       return (
         (!assetId || Boolean(assetIds?.has(trial.nctId))) &&
-        (!query || haystack.includes(query.toLowerCase())) &&
+        (!query ||
+          haystack.includes(query.toLowerCase()) ||
+          Boolean(
+            alias &&
+            trial.interventions.some(
+              (i) => i.canonicalName.toLowerCase() === alias,
+            ),
+          )) &&
         statusMatches &&
         (phase === "ALL" || trial.phases.includes(phase)) &&
         (target === "ALL" ||
@@ -177,11 +190,91 @@ export function TrialsPage() {
     URL.revokeObjectURL(url);
   };
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-16">
+    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-12">
       <PageIntro
-        title="Explore myeloma studies"
+        compact
+        title="Clinical trials"
         copy="Find registry records by therapy, target, phase, status or country. Open a study to review its details and original ClinicalTrials.gov record."
       />
+      {params.get("study") && !selected && (
+        <p role="status" className="mb-5 text-sm text-[#e5bc75]">
+          Study missing from this snapshot.{" "}
+          {/^NCT[0-9]{8}$/.test(params.get("study")!) && (
+            <a className="underline" href={registryLink(params.get("study")!)}>
+              Check ClinicalTrials.gov
+            </a>
+          )}
+        </p>
+      )}
+      <details
+        className="mb-4 rounded-lg border border-white/10 px-4 py-3"
+        open={params.get("changes") === "1"}
+      >
+        <summary className="cursor-pointer text-sm font-semibold">
+          Recent registry changes · {changes.length}
+        </summary>
+        <p className="my-2 text-xs text-[#9ba3aa]">
+          Latest revisions across all studies. The registry date may precede the
+          first observation here.
+        </p>
+        <ScrollList label="Recent registry changes" count={changes.length}>
+          {changes.map((change) => (
+            <article key={change.id} className="border-t border-white/10 py-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <Badge tone="blue">{prettyEnum(change.type)}</Badge>
+                <span className="text-[11px] text-[#9ba3aa]">
+                  Registry: {shortDate(change.date)} · Observed:{" "}
+                  {snapshotDate(change.observedAt)}
+                </span>
+              </div>
+              <h3 className="mt-3 text-sm font-bold leading-6">
+                {change.title}
+              </h3>
+              <p className="mt-2 text-xs leading-6 text-[#9ba3aa]">
+                {change.changes?.length
+                  ? change.changes
+                      .map((item) => {
+                        const label =
+                          item.field === "status"
+                            ? "Status"
+                            : item.field === "hasResults"
+                              ? "Results posted"
+                              : "Primary completion";
+                        const format = (value: string | boolean | null) =>
+                          value === null
+                            ? "Not reported"
+                            : typeof value === "boolean"
+                              ? value
+                                ? "Yes"
+                                : "No"
+                              : item.field === "status"
+                                ? prettyEnum(value)
+                                : shortDate(value);
+                        return `${label}: ${format(item.before)} → ${format(item.after)}`;
+                      })
+                      .join("; ")
+                  : change.detail}
+              </p>
+              <div className="mt-3 flex gap-4 text-xs">
+                <Link
+                  className="text-[#91a0ff]"
+                  to={`/trials?status=ALL&study=${change.nctId}`}
+                >
+                  Study details
+                </Link>
+                <a
+                  href={change.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[#91a0ff]"
+                >
+                  Source record <ExternalLink size={12} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </ScrollList>
+      </details>
       {assetId && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#788aff]/30 bg-[#788aff]/[.06] p-4 text-sm">
           <span>
@@ -200,6 +293,7 @@ export function TrialsPage() {
       )}
       <div className="grid gap-2.5 md:grid-cols-[1fr_190px_170px]">
         <SearchBox
+          shortcut="/"
           value={query}
           onChange={(value) => update("query", value)}
           placeholder="Search trial, sponsor, intervention, or NCT ID"

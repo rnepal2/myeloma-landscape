@@ -1,0 +1,7 @@
+{
+  "priorityTrials": ["NCT06413498","NCT05519085","NCT05552976","NCT03539744","NCT05405166","NCT02990338","NCT01564537","NCT01239797","NCT03158688","NCT04181827","NCT04246047"],
+  "documents": [
+    {"id":"BL125864-0","assetId":"anitocabtagene-autoleucel","date":"2026-12-21","url":"https://www.fda.gov/media/197473/download?attachment=","sha256":"d70fbbc51c460cbe5d92e1f4d5f388c890fb4409a8a5297900b11a814fd918ad"},
+    {"id":"PI-197454","assetId":"anitocabtagene-autoleucel","date":"2026-12-21","url":"https://www.fda.gov/media/197454/download?attachment=","sha256":"538b48b9ec64c9ee28312cbd045b82aaf2740647e69f7db42b58ade995da8b66"}
+  ]
+}

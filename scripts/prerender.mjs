@@ -9,7 +9,7 @@ const pages = [
   ["/regulatory", "Regulatory landscape | Myeloma Landscape", "Explore reviewed US indications, FDA obligations and retrieved regulatory, label and supply records."],
   ["/methodology", "Sources and limitations | Myeloma Landscape", "Source retrieval status, definitions and coverage limitations for Myeloma Landscape."],
 ];
-const files = {summary:"summary", trials:"trials", assets:"assets", changes:"changes", regulatory:"regulatory", evidence:"evidence", market:"market-context", strategic:"strategic", sources:"sources"};
+const files = {intelligence:"intelligence", records:"records",summary:"summary", trials:"trials", assets:"assets", changes:"changes", regulatory:"regulatory", evidence:"evidence", market:"market-context", strategic:"strategic", sources:"sources"};
 const data = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([key,name]) => [key,JSON.parse(await readFile(`public/data/${name}.json`,"utf8"))])));
 const template = await readFile("dist/index.html","utf8");
 const server = await createServer({server:{middlewareMode:true},appType:"custom"});

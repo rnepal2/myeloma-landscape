@@ -54,9 +54,10 @@ export function PipelinePage() {
       (target === "ALL" ||
         (target === "CLASSIFIED" && asset.target !== "Unclassified") ||
         targetFamily(asset.target) === target) &&
-      `${asset.name} ${asset.aliases.join(" ")} ${asset.target} ${asset.modality}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+      (asset.id === getAsset(query)?.id ||
+        `${asset.name} ${asset.aliases.join(" ")} ${asset.target} ${asset.modality}`
+          .toLowerCase()
+          .includes(query.toLowerCase())),
   );
   const pageItems = filtered.slice((page - 1) * pageSize, page * pageSize);
   const trialById = useMemo(
@@ -65,11 +66,11 @@ export function PipelinePage() {
   );
   useEffect(() => setPage(1), [query, target]);
   return (
-    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-16">
+    <section className="mx-auto max-w-[1200px] px-6 py-8 sm:py-12">
       <PageIntro
         compact
-        title="Therapies and treatment landscape"
-        copy="Explore reviewed treatment-line evidence or browse therapies and their linked registry studies."
+        title="Therapy pipeline"
+        copy="Compare US indications with trial eligibility or browse active studies by therapy."
       />
       <SegmentedControl
         value={view}
@@ -81,7 +82,7 @@ export function PipelinePage() {
         }}
         options={[
           { value: "landscape", label: "Treatment landscape" },
-          { value: "directory", label: "Therapies & targets" },
+          { value: "directory", label: "Therapy directory" },
         ]}
         label="Pipeline views"
       />
